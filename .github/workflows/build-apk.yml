@@ -8,6 +8,9 @@ on:
       - 'android-app/**'
       - '.github/workflows/build-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -58,9 +61,29 @@ jobs:
           "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out LocalAI.apk "$BUILD/LocalAI-aligned.apk"
           "$BT/apksigner" verify LocalAI.apk
           ls -lh LocalAI.apk
+          sha256sum LocalAI.apk > LocalAI.apk.sha256
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: LocalAI-apk
-          path: android-app/LocalAI.apk
+          path: |
+            android-app/LocalAI.apk
+            android-app/LocalAI.apk.sha256
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: LocalAI APK (latest)
+          body: |
+            Local AI Android APK (WebView launcher + model manager + Termux/Linux agent setup).
+            - Download `LocalAI.apk`
+            - Install on Android (arm64 recommended, RAM 8GB+)
+            - Open app -> Setup / Terminal tab -> copy command -> run in Termux
+            - Server URL default: http://127.0.0.1:3333
+          files: |
+            android-app/LocalAI.apk
+            android-app/LocalAI.apk.sha256
+          prerelease: false
+          make_latest: true
