@@ -1,0 +1,16 @@
+# Model berat & binary engine (jangan di-upload ke GitHub)
+models/*.gguf
+bin/
+*.so
+*.so.*
+
+# Data pribadi / history chat / token / setting lokal
+chat_data/
+*.log
+*.pid
+.env
+*.token
+
+# Python cache
+__pycache__/
+*.pyc
