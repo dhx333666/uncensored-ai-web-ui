@@ -374,7 +374,7 @@ public class MainActivity extends Activity {
     private void buildModelsPanel() {
         modelsPanel = panel();
         ScrollView sv = scroll(modelsPanel); final LinearLayout p = inner(sv);
-        p.addView(heroCard("Model Manager", "Install model langsung di dalam APK (download internal). Model tersimpan di storage app."));
+        p.addView(heroCard("Model Manager", "Install model langsung di dalam APK (tanpa Termux). Download internal + progress + tersimpan di app."));
         installedModelsBox = new LinearLayout(this); installedModelsBox.setOrientation(LinearLayout.VERTICAL); p.addView(installedModelsBox, lp(0,10,0,0));
         renderInstalledModels(installedModelsBox);
         p.addView(btn("Refresh daftar model", false, new Runnable(){@Override public void run(){ renderInstalledModels(installedModelsBox); toast("Diperbarui"); }}), lp(0,10,0,0));
@@ -386,11 +386,11 @@ public class MainActivity extends Activity {
             r.addView(btn("Install di APK", true, new Runnable(){@Override public void run(){ downloadModel(m[1],m[3]); renderInstalledModels(installedModelsBox); }}), rowLp(1f,0));
             r.addView(btn("Copy wget", false, new Runnable(){@Override public void run(){ copyText(wgetCmd(m[1],m[3])); }}), rowLp(1f,8));
         }
-        addSection(p,"Pakai model yang sudah diinstall");
-        addMuted(p,"Model disimpan di dalam app. Saat jalankan 1 command Termux/Linux, model dari APK otomatis dipakai (disalin otomatis).");
+        addSection(p,"Model sudah di APK (tanpa Termux)");
+        addMuted(p,"Install/download model 100% di dalam APK. Termux/Linux hanya dipakai untuk menjalankan engine/terminal AI (opsional koneksi), bukan untuk install model.");
         final String auto = "curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/termux-engine.sh | bash";
         p.addView(codeBox(auto), lp(0,8,0,0));
-        p.addView(btn("Copy command (auto-pakai model APK)", false, new Runnable(){@Override public void run(){ copyText(auto); }}), lp(0,8,0,0));
+        p.addView(btn("Copy command engine (opsional, Termux)", false, new Runnable(){@Override public void run(){ copyText(auto); }}), lp(0,8,0,0));
     }
 
     // ---------------- SKILLS ----------------
