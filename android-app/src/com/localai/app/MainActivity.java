@@ -67,7 +67,9 @@ public class MainActivity extends Activity {
 
     private SharedPreferences prefs;
     private FrameLayout content;
-    private LinearLayout navBar, chatPanel, modelsPanel, skillsPanel, setupPanel;
+    private LinearLayout navBar, chatPanel, modelsPanel, skillsPanel, setupPanel, terminalPanel;
+    private TextView terminalOutput;
+    private EditText terminalInput;
     private WebView webView, browserView;
     private ScrollView chatScroll;
     private LinearLayout chatList;
@@ -111,6 +113,7 @@ public class MainActivity extends Activity {
         buildBrowserPanel();
         buildModelsPanel();
         buildSkillsPanel();
+        buildTerminalPanel();
         buildSetupPanel();
 
         navBar = buildNav(); root.addView(navBar);
@@ -139,7 +142,8 @@ public class MainActivity extends Activity {
         bg.setCornerRadii(new float[]{dp(28),dp(28),dp(28),dp(28),0,0,0,0});
         bg.setStroke(dp(1), Color.parseColor("#66c8e8ff"));
         n.setBackground(bg); n.setPadding(dp(8),dp(10),dp(8),dp(16)); n.setElevation(dp(12));
-        n.addView(navItem("💬","Chat","chat")); n.addView(navItem("🌐","Browser","browser")); n.addView(navItem("📦","Model","models")); n.addView(navItem("⚡","Skills","skills")); n.addView(navItem("🔌","Setup","setup"));
+        n.addView(navItem("💬","Chat","chat")); n.addView(navItem("🌐","Browser","browser")); n.addView(navItem("📦","Model","models")); n.addView(navItem("⚡","Skills","skills")); n.addView(navItem("🖥️","Terminal","terminal"));
+        n.addView(navItem("🔌","Setup","setup"));
         return n;
     }
     private View navItem(String icon, String label, final String tab) {
@@ -413,6 +417,81 @@ public class MainActivity extends Activity {
 
     // ---------------- SETUP ----------------
     private void setThemeMode(String mode){ prefs.edit().putString(KEY_THEME, mode).apply(); recreate(); }
+
+    private void buildTerminalPanel() {
+        terminalPanel = panel(); ScrollView sv = scroll(terminalPanel); final LinearLayout p = inner(sv);
+        p.addView(heroCard("Terminal AI & Connect", "Hubungkan ke terminal AI (Termux/Linux/Debian). Jalankan command di server lokal, atau copy script koneksi."));
+
+        addSection(p, "Connect Script (1 command)");
+        final String connect = "curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/connect-ai.sh | bash";
+        p.addView(codeBox(connect), lp(0,8,0,0));
+        LinearLayout r0=row(p);
+        r0.addView(btn("Copy connect", true, new Runnable(){@Override public void run(){ copyText(connect); }}), rowLp(1f,0));
+        r0.addView(btn("Open Termux", false, new Runnable(){@Override public void run(){ copyText(connect); openTermux(); }}), rowLp(1f,8));
+
+        addSection(p, "Debian Terminal (Termux proot)");
+        final String deb = "curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/debian-terminal-setup.sh | bash";
+        addMuted(p, "Buat terminal Linux Debian khusus (proot-distro) di Termux, lalu connect ke Local AI.");
+        p.addView(codeBox(deb), lp(0,8,0,0));
+        p.addView(btn("Copy Debian setup", false, new Runnable(){@Override public void run(){ copyText(deb); }}), lp(0,8,0,0));
+
+        addSection(p, "Terminal Console (via server lokal)");
+        addMuted(p, "Kirim command ke server Local AI (/api/terminal). Berguna saat engine/server sudah jalan.");
+        terminalOutput = tv("Output terminal akan muncul di sini...\n", 12, Color.parseColor("#d9f2ff"), false);
+        terminalOutput.setTypeface(Typeface.MONOSPACE);
+        terminalOutput.setBackground(round(Color.parseColor("#091827"), dp(14)));
+        terminalOutput.setPadding(dp(14),dp(12),dp(14),dp(12));
+        terminalOutput.setTextIsSelectable(true);
+        p.addView(terminalOutput, lp(0,8,0,0));
+        terminalInput = input("", "contoh: ls -la / pwd / uname -a");
+        p.addView(terminalInput, lp(0,8,0,0));
+        LinearLayout r1=row(p);
+        r1.addView(btn("Run", true, new Runnable(){@Override public void run(){ runTerminalCommand(); }}), rowLp(1f,0));
+        r1.addView(btn("Clear", false, new Runnable(){@Override public void run(){ terminalOutput.setText(""); }}), rowLp(1f,8));
+
+        addSection(p, "Quick command");
+        final String[] quicks = new String[]{"pwd","ls -la","uname -a","pkg update -y","git --version","python3 --version"};
+        for(final String q: quicks){
+            p.addView(smallBtn("$ " + q, new Runnable(){@Override public void run(){ terminalInput.setText(q); runTerminalCommand(); }}), lp(0,6,0,0));
+        }
+    }
+
+    private void runTerminalCommand() {
+        final String cmd = terminalInput!=null?terminalInput.getText().toString().trim():"";
+        if (cmd.isEmpty()) return;
+        terminalOutput.setText(terminalOutput.getText().toString() + "\n$ " + cmd + "\n...");
+        final String base = getEngineUrl();
+        new Thread(new Runnable(){ @Override public void run(){
+            try {
+                URL url = new URL(base + "/api/terminal");
+                HttpURLConnection c = (HttpURLConnection) url.openConnection();
+                c.setConnectTimeout(8000); c.setReadTimeout(30000);
+                c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
+                OutputStream os = c.getOutputStream();
+                String body = "{\"command\":" + JSONObject.quote(cmd) + "}";
+                os.write(body.getBytes("UTF-8")); os.close();
+                int code = c.getResponseCode();
+                InputStream is = (code>=200&&code<400)?c.getInputStream():c.getErrorStream();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream(); byte[] buf=new byte[2048]; int n;
+                if(is!=null){ while((n=is.read(buf))>0){ baos.write(buf,0,n); if(baos.size()>20000) break; } is.close(); }
+                String resp = baos.toString("UTF-8");
+                String out = resp;
+                try { JSONObject j=new JSONObject(resp); out = j.optString("output", j.optString("error", resp)); } catch(Exception ignored){}
+                final String fout = out;
+                runOnUiThread(new Runnable(){ @Override public void run(){
+                    String cur = terminalOutput.getText().toString();
+                    if (cur.endsWith("...\n")) cur = cur.substring(0, cur.length()-4);
+                    terminalOutput.setText(cur + (fout==null||fout.isEmpty()?"(no output)":fout) + "\n");
+                }});
+            } catch (final Exception e) {
+                runOnUiThread(new Runnable(){ @Override public void run(){
+                    String cur = terminalOutput.getText().toString();
+                    if (cur.endsWith("...\n")) cur = cur.substring(0, cur.length()-4);
+                    terminalOutput.setText(cur + "ERROR: " + e.getMessage() + "\n(Butuh server Local AI aktif. Gunakan script Connect/Debian di atas.)\n");
+                }});
+            }
+        }}).start();
+    }
     private void buildSetupPanel() {
         setupPanel = panel(); ScrollView sv=scroll(setupPanel); final LinearLayout p=inner(sv);
         p.addView(heroCard("Pilih Cara Pakai", "Pilih salah satu: langsung APK + engine, atau install manual di Termux/Linux. Semua terhubung ke app ini."));
@@ -463,12 +542,14 @@ public class MainActivity extends Activity {
         browserView.setVisibility(tab.equals("browser")?View.VISIBLE:View.GONE);
         modelsPanel.setVisibility(tab.equals("models")?View.VISIBLE:View.GONE);
         skillsPanel.setVisibility(tab.equals("skills")?View.VISIBLE:View.GONE);
+        terminalPanel.setVisibility(tab.equals("terminal")?View.VISIBLE:View.GONE);
         setupPanel.setVisibility(tab.equals("setup")?View.VISIBLE:View.GONE);
         refreshNav();
         if(tab.equals("chat")) { titleText.setText("Local AI"); if(webView.getUrl()==null) webView.loadUrl(getEngineUrl()); statusText.setText("Tampilan website (sama)"); }
         if(tab.equals("browser")) { titleText.setText("Browser"); if(browserView.getUrl()==null) browserView.loadUrl("https://duckduckgo.com/"); statusText.setText("Browser in-app"); }
         if(tab.equals("models")) { titleText.setText("Models"); statusText.setText("Download model GGUF"); }
         if(tab.equals("skills")) { titleText.setText("Skills"); statusText.setText("Skill tersimpan di app"); }
+        if(tab.equals("terminal")) { titleText.setText("Terminal"); statusText.setText("Terminal AI / koneksi"); }
         if(tab.equals("setup")) { titleText.setText("Setup"); statusText.setText("1 command curl/wget"); }
     }
 

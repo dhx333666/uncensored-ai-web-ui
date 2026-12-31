@@ -11,6 +11,7 @@ Aplikasi Android **standalone all-in-one** untuk Local AI (chat, browser, model 
 - **Install model langsung di dalam APK** (download ke storage app, ada progress) — tidak perlu wget di Termux manual.
 - **Browser** in-app.
 - **Skills** tersimpan lokal di app.
+- **Terminal** tab: console + script connect + setup Debian terminal (proot).
 - **Theme**: Liquid Glass / AMOLED / Light.
 - **Menu bawah liquid glass** dengan animasi gelembung.
 
