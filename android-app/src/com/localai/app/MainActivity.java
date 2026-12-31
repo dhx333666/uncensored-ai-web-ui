@@ -133,21 +133,51 @@ public class MainActivity extends Activity {
     }
 
     private LinearLayout buildNav() {
-        LinearLayout n = new LinearLayout(this); n.setOrientation(LinearLayout.HORIZONTAL); n.setBackgroundColor(BG2); n.setPadding(dp(6),dp(8),dp(6),dp(10));
+        LinearLayout n = new LinearLayout(this); n.setOrientation(LinearLayout.HORIZONTAL);
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{Color.parseColor("#3a1e3f66"), Color.parseColor("#ee0b1828")});
+        bg.setCornerRadii(new float[]{dp(28),dp(28),dp(28),dp(28),0,0,0,0});
+        bg.setStroke(dp(1), Color.parseColor("#66c8e8ff"));
+        n.setBackground(bg); n.setPadding(dp(8),dp(10),dp(8),dp(16)); n.setElevation(dp(12));
         n.addView(navItem("💬","Chat","chat")); n.addView(navItem("🌐","Browser","browser")); n.addView(navItem("📦","Model","models")); n.addView(navItem("⚡","Skills","skills")); n.addView(navItem("🔌","Setup","setup"));
         return n;
     }
     private View navItem(String icon, String label, final String tab) {
-        LinearLayout w = new LinearLayout(this); w.setOrientation(LinearLayout.VERTICAL); w.setGravity(Gravity.CENTER_HORIZONTAL);
-        w.setPadding(dp(4),dp(8),dp(4),dp(8)); LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f); lp.leftMargin=dp(3); lp.rightMargin=dp(3); w.setLayoutParams(lp);
-        w.setTag(tab); w.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){ showTab(tab); }});
-        TextView i=tv(icon,18,TEXT,false); i.setGravity(Gravity.CENTER); w.addView(i);
-        TextView l=tv(label,11,MUTED,false); l.setGravity(Gravity.CENTER); w.addView(l);
-        return w;
+        final FrameLayout wrap = new FrameLayout(this);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0,ViewGroup.LayoutParams.WRAP_CONTENT,1f); lp.leftMargin=dp(3); lp.rightMargin=dp(3); wrap.setLayoutParams(lp);
+        wrap.setTag(tab);
+        final View bubble = new View(this);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(dp(52),dp(52), Gravity.CENTER);
+        GradientDrawable bbg = new GradientDrawable(); bbg.setShape(GradientDrawable.OVAL); bbg.setColor(Color.parseColor("#66" + String.format("%06X", (ACCENT & 0xFFFFFF)))); bbg.setStroke(dp(1), Color.parseColor("#99dff7ff"));
+        bubble.setBackground(bbg); bubble.setAlpha(0f); bubble.setScaleX(0.35f); bubble.setScaleY(0.35f);
+        wrap.addView(bubble, blp);
+        final LinearLayout inner = new LinearLayout(this); inner.setOrientation(LinearLayout.VERTICAL); inner.setGravity(Gravity.CENTER_HORIZONTAL);
+        inner.setPadding(dp(4),dp(10),dp(4),dp(8));
+        wrap.addView(inner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        TextView i=tv(icon,20,TEXT,false); i.setGravity(Gravity.CENTER); inner.addView(i);
+        TextView l=tv(label,11,MUTED,false); l.setGravity(Gravity.CENTER); l.setPadding(0,dp(4),0,0); inner.addView(l);
+        wrap.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){ animateBubble(wrap,bubble); showTab(tab); }});
+        return wrap;
+    }
+    private void animateBubble(final View wrap, final View bubble) {
+        bubble.animate().cancel(); wrap.animate().cancel();
+        bubble.setAlpha(0.95f); bubble.setScaleX(0.35f); bubble.setScaleY(0.35f);
+        bubble.animate().alpha(0f).scaleX(2.0f).scaleY(2.0f).setDuration(420).start();
+        wrap.setScaleX(0.88f); wrap.setScaleY(0.88f);
+        wrap.animate().scaleX(1f).scaleY(1f).setDuration(260).start();
     }
     private void refreshNav() {
-        for(int i=0;i<navBar.getChildCount();i++){ View v=navBar.getChildAt(i); boolean a=currentTab.equals(v.getTag()); v.setBackground(round(a?CARD2:Color.TRANSPARENT, dp(14)));
-            if(v instanceof LinearLayout){ LinearLayout l=(LinearLayout)v; if(l.getChildCount()>1 && l.getChildAt(1) instanceof TextView) ((TextView)l.getChildAt(1)).setTextColor(a?ACCENT:MUTED);} }
+        for(int i=0;i<navBar.getChildCount();i++){
+            View v = navBar.getChildAt(i); boolean a=currentTab.equals(v.getTag());
+            if (v instanceof FrameLayout) {
+                FrameLayout f = (FrameLayout) v;
+                if (f.getChildCount()>1 && f.getChildAt(1) instanceof LinearLayout) {
+                    LinearLayout inner = (LinearLayout) f.getChildAt(1);
+                    if (inner.getChildCount()>1 && inner.getChildAt(1) instanceof TextView) ((TextView)inner.getChildAt(1)).setTextColor(a?ACCENT:MUTED);
+                    if (inner.getChildCount()>0 && inner.getChildAt(0) instanceof TextView) ((TextView)inner.getChildAt(0)).setTextSize(a?22:19);
+                    inner.setBackground(round(a?Color.parseColor("#38" + String.format("%06X",(ACCENT & 0xFFFFFF))):Color.TRANSPARENT, dp(16)));
+                }
+            }
+        }
     }
 
     // ---------------- CHAT (WebView = same UI as website) ----------------
