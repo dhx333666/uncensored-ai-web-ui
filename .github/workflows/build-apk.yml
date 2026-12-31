@@ -77,12 +77,12 @@ jobs:
           tag_name: apk-latest
           name: LocalAI APK (latest)
           body: |
-            Local AI Android APK (chat launcher + model manager + Termux/Linux agent setup).
-            - Download `LocalAI.apk`
-            - Install on Android (arm64 recommended, RAM 8GB+)
-            - Open app -> Terminal tab -> copy command -> run in Termux
-            - Download model from Model tab (or wget/curl)
-            - Chat tab connects to http://127.0.0.1:3333
+            Local AI Android APK (standalone modern all-in-one app).
+            - Chat native (langsung ke engine lokal), Browser, Model manager, Skills, Setup
+            - Install APK -> buka tab Setup -> jalankan 1 command:
+              `curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/termux-engine.sh | bash`
+            - Lalu balik ke tab Chat (engine: http://127.0.0.1:8080)
+            - Download model langsung dari tab Model
           files: |
             android-app/LocalAI.apk
             android-app/LocalAI.apk.sha256
