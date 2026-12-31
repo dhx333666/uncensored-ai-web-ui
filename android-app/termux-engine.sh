@@ -9,10 +9,22 @@ if [ ! -d uncensored-ai ]; then
 fi
 cd ~/uncensored-ai
 mkdir -p Shared/models
+# use model installed by APK if present
+APK_MODEL_DIR="/sdcard/Android/data/com.localai.app/files/models"
+if [ -d "$APK_MODEL_DIR" ]; then
+  for f in "$APK_MODEL_DIR"/*.gguf; do
+    [ -f "$f" ] || continue
+    base=$(basename "$f")
+    if [ ! -f "Shared/models/$base" ]; then
+      echo "Menyalin model dari APK: $base"
+      cp "$f" "Shared/models/$base" || ln -s "$f" "Shared/models/$base" || true
+    fi
+  done
+fi
 cd Shared/models
 MODEL="gemma-2-2b-it-abliterated-Q4_K_M.gguf"
 URL="https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf"
-if [ ! -f "$MODEL" ]; then
+if ! ls *.gguf >/dev/null 2>&1; then
   echo "Downloading model..."
   wget -c --show-progress -O "$MODEL" "$URL" || curl -L -C - --progress-bar -o "$MODEL" "$URL"
 fi

@@ -76,6 +76,7 @@ public class MainActivity extends Activity {
     private String currentTab = "chat";
     private JSONArray chatMessages = new JSONArray();
     private volatile boolean generating = false;
+    private LinearLayout installedModelsBox = null;
 
     private static final String[][] MODELS = new String[][]{
             {"Gemma 2 2B Abliterated", "gemma-2-2b-it-abliterated-Q4_K_M.gguf", "1.6 GB • RAM 4-8 GB • uncensored", "https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf"},
@@ -355,21 +356,41 @@ public class MainActivity extends Activity {
         return wv;
     }
     // ---------------- MODELS ----------------
+    private void renderInstalledModels(LinearLayout box){
+        box.removeAllViews();
+        java.io.File dir = getExternalFilesDir("models");
+        java.io.File[] files = dir!=null?dir.listFiles():null;
+        LinearLayout c = card(); box.addView(c);
+        c.addView(tv("Model terinstall di app",15,TEXT,true));
+        if(files==null || files.length==0){ TextView t=tv("Belum ada model. Download di bawah.",12,MUTED,false); t.setPadding(0,dp(6),0,0); c.addView(t); }
+        else {
+            for(final java.io.File f: files){
+                if(f.getName().endsWith(".gguf")){
+                    TextView t=tv("✓ "+f.getName()+" ("+(f.length()/1024/1024)+" MB)",12,ACCENT,false); t.setPadding(0,dp(6),0,0); c.addView(t);
+                }
+            }
+        }
+    }
     private void buildModelsPanel() {
         modelsPanel = panel();
-        ScrollView sv = scroll(modelsPanel); LinearLayout p = inner(sv);
-        p.addView(heroCard("Model Manager", "Download model GGUF langsung dari APK. Lalu pindahkan ke Termux (1 command)."));
-        p.addView(btn("Copy semua command wget", false, new Runnable(){@Override public void run(){ copyText(allWgetCmd()); }}), lp(0,10,0,0));
+        ScrollView sv = scroll(modelsPanel); final LinearLayout p = inner(sv);
+        p.addView(heroCard("Model Manager", "Install model langsung di dalam APK (download internal). Model tersimpan di storage app."));
+        installedModelsBox = new LinearLayout(this); installedModelsBox.setOrientation(LinearLayout.VERTICAL); p.addView(installedModelsBox, lp(0,10,0,0));
+        renderInstalledModels(installedModelsBox);
+        p.addView(btn("Refresh daftar model", false, new Runnable(){@Override public void run(){ renderInstalledModels(installedModelsBox); toast("Diperbarui"); }}), lp(0,10,0,0));
         for (int i=0;i<MODELS.length;i++) {
             final String[] m=MODELS[i]; LinearLayout card=card(); p.addView(card, lp(0,10,0,0));
             card.addView(tv(m[0],15,TEXT,true));
             TextView meta=tv(m[2]+"\n"+m[1],12,MUTED,false); meta.setPadding(0,dp(6),0,dp(10)); meta.setLineSpacing(0,1.25f); card.addView(meta);
             LinearLayout r=row(card);
-            r.addView(btn("Download", true, new Runnable(){@Override public void run(){ downloadModel(m[1],m[3]); }}), rowLp(1f,0));
+            r.addView(btn("Install di APK", true, new Runnable(){@Override public void run(){ downloadModel(m[1],m[3]); renderInstalledModels(installedModelsBox); }}), rowLp(1f,0));
             r.addView(btn("Copy wget", false, new Runnable(){@Override public void run(){ copyText(wgetCmd(m[1],m[3])); }}), rowLp(1f,8));
         }
-        addSection(p,"Setelah download");
-        p.addView(codeBox("mv ~/storage/downloads/NAMA_MODEL.gguf ~/local-ai/models/\n# lalu restart engine (tab Setup)"), lp(0,8,0,0));
+        addSection(p,"Pakai model yang sudah diinstall");
+        addMuted(p,"Model disimpan di dalam app. Saat jalankan 1 command Termux/Linux, model dari APK otomatis dipakai (disalin otomatis).");
+        final String auto = "curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/termux-engine.sh | bash";
+        p.addView(codeBox(auto), lp(0,8,0,0));
+        p.addView(btn("Copy command (auto-pakai model APK)", false, new Runnable(){@Override public void run(){ copyText(auto); }}), lp(0,8,0,0));
     }
 
     // ---------------- SKILLS ----------------
@@ -470,18 +491,66 @@ public class MainActivity extends Activity {
         }}).start();
     }
 
-    private void downloadModel(String fileName, String url) {
-        try {
-            DownloadManager dm = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
-            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(url));
-            req.setTitle("Local AI: "+fileName); req.setDescription("Mengunduh model GGUF");
-            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, fileName);
-            dm.enqueue(req);
-            final String move = "mv ~/storage/downloads/"+fileName+" ~/local-ai/models/\n# restart engine (Setup tab)";
-            new AlertDialog.Builder(this).setTitle("Download dimulai").setMessage("Model diunduh ke Download.\n\nPindahkan ke Termux:\n\n"+move)
-                    .setPositiveButton("Copy command",(d,w)->copyText(move)).setNegativeButton("OK",null).show();
-        } catch(Exception e){ toast("Gagal download: "+e.getMessage()); }
+    private void downloadModel(final String fileName, final String urlStr) {
+        final java.io.File dir = getExternalFilesDir("models");
+        if (dir == null) { toast("Storage tidak tersedia"); return; }
+        if (!dir.exists()) dir.mkdirs();
+        final java.io.File out = new java.io.File(dir, fileName);
+        if (out.exists() && out.length() > 1024*1024) {
+            new AlertDialog.Builder(this).setTitle("Model sudah ada")
+                .setMessage("Model sudah terinstall di app:\n" + out.getAbsolutePath() + "\n\nUkuran: " + (out.length()/1024/1024) + " MB")
+                .setPositiveButton("OK", null)
+                .setNeutralButton("Hapus", (d,w)->{ out.delete(); toast("Model dihapus"); })
+                .show();
+            return;
+        }
+        final android.app.ProgressDialog pd = new android.app.ProgressDialog(this);
+        pd.setTitle("Install model di app");
+        pd.setMessage("Mengunduh " + fileName + " ...");
+        pd.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
+        pd.setMax(100); pd.setProgress(0);
+        pd.setCancelable(false);
+        pd.setButton(AlertDialog.BUTTON_NEGATIVE, "Batal", (d,w)->{ /* cancel handled by flag */ });
+        pd.show();
+        final boolean[] cancelled = {false};
+        pd.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v->{ cancelled[0]=true; pd.dismiss(); toast("Download dibatalkan"); });
+        new Thread(new Runnable(){ @Override public void run(){
+            HttpURLConnection c = null; InputStream in=null; java.io.FileOutputStream fos=null;
+            try {
+                URL url = new URL(urlStr); c = (HttpURLConnection) url.openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+                long existing = out.exists()?out.length():0;
+                if (existing>0) c.setRequestProperty("Range","bytes="+existing+"-");
+                int code = c.getResponseCode();
+                boolean append = (code==206 && existing>0);
+                long total = c.getContentLength(); if (append && total>0) total += existing;
+                in = c.getInputStream(); fos = new java.io.FileOutputStream(out, append);
+                byte[] buf = new byte[8192]; int n; long done = append?existing:0; long last=System.currentTimeMillis();
+                while((n=in.read(buf))>0){ if(cancelled[0]) break; fos.write(buf,0,n); done+=n; long now=System.currentTimeMillis();
+                    if(now-last>500){ last=now; final long fd=done, ft=total; runOnUiThread(new Runnable(){@Override public void run(){ if(ft>0){ pd.setProgress((int)(fd*100/ft)); pd.setMessage("Mengunduh " + fileName + "\n" + (fd/1024/1024)+" MB / "+(ft/1024/1024)+" MB"); } else { pd.setIndeterminate(true); pd.setMessage("Mengunduh " + fileName + "\n" + (fd/1024/1024)+" MB"); } }}); }
+                }
+                fos.close(); fos=null; in.close(); in=null;
+                final boolean ok=!cancelled[0] && out.exists() && out.length()>1024*1024;
+                runOnUiThread(new Runnable(){@Override public void run(){
+                    pd.dismiss();
+                    if(ok){ toast("Model terinstall di app ✓"); if(installedModelsBox!=null) renderInstalledModels(installedModelsBox); showInstalledModel(out); }
+                    else if(!cancelled[0]) toast("Download gagal / tidak lengkap");
+                }});
+            } catch (final Exception e) {
+                try{ if(fos!=null) fos.close(); }catch(Exception ignored){}
+                runOnUiThread(new Runnable(){@Override public void run(){ pd.dismiss(); toast("Gagal: "+e.getMessage()); }});
+            } finally { try{ if(in!=null) in.close(); }catch(Exception ignored){} if(c!=null) c.disconnect(); }
+        }}).start();
+    }
+
+    private void showInstalledModel(final java.io.File out) {
+        final String path = out.getAbsolutePath();
+        final String cmd = "curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/termux-engine.sh | bash";
+        new AlertDialog.Builder(this).setTitle("Model terinstall ✓")
+            .setMessage("Model tersimpan di dalam APK:\n" + path + "\n\nUkuran: " + (out.length()/1024/1024) + " MB\n\nUntuk mulai chat AI, jalankan 1 command (otomatis pakai model ini):")
+            .setPositiveButton("Copy 1 command", (d,w)->copyText(cmd))
+            .setNeutralButton("OK", null)
+            .show();
     }
 
     private void showConnectError(String msg){ statusDot.setTextColor(DANGER); statusText.setText(msg); toast("Server belum jalan. Buka tab Setup lalu jalankan 1 command."); }

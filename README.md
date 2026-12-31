@@ -1,49 +1,42 @@
-# Local AI (Standalone Android APK) — v2
+# Local AI (Standalone Android APK) — v2.2
 
-Aplikasi Android **standalone all-in-one** untuk Local AI (chat, browser, model manager, skills, setup agent terminal). UI modern dark/glass, native (bukan WebUI project lama).
+Aplikasi Android **standalone all-in-one** untuk Local AI (chat, browser, model manager, skills, setup). Tampilan chat **sama seperti website** (Liquid Glass UI) di dalam app.
 
 ## Download APK
 - Releases: https://github.com/dhx333666/uncensored-ai-web-ui/releases/tag/apk-latest
 - APK: https://github.com/dhx333666/uncensored-ai-web-ui/releases/download/apk-latest/LocalAI.apk
 
-## Fitur (all-in-one)
-- **Chat AI native** (streaming) langsung ke engine lokal.
+## Fitur
+- **Chat UI sama seperti website** (WebView UI Liquid Glass).
+- **Install model langsung di dalam APK** (download ke storage app, ada progress) — tidak perlu wget di Termux manual.
 - **Browser** in-app.
-- **Model Manager**: download model GGUF dari APK (DownloadManager) + command `wget/curl`.
-- **Skills**: skill custom tersimpan lokal di app.
-- **Setup**: 1 command untuk hubungkan engine Termux/Linux.
+- **Skills** tersimpan lokal di app.
+- **Theme**: Liquid Glass / AMOLED / Light.
+- **Menu bawah liquid glass** dengan animasi gelembung.
 
-## Cara pakai (Termux Android, arm64, RAM 8GB+)
-1. Install `LocalAI.apk`.
-2. Buka Termux, jalankan **1 command**:
+## Pilihan cara pakai
+
+### 1) Android (APK + Termux engine, 1 command)
+1. Install `LocalAI.apk`
+2. Buka tab **Model** → **Install di APK** (model terdownload di dalam app)
+3. Buka tab **Setup** → jalankan 1 command di Termux:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/termux-engine.sh | bash
 ```
 
-Atau wget:
-```bash
-wget -qO- https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/termux-engine.sh | bash
-```
+Command ini otomatis pakai model yang sudah diinstall di APK (disalin otomatis), lalu start engine+web UI. Buka tab **Chat**.
 
-3. Buka app Local AI → tab **Chat** (engine default `http://127.0.0.1:8080`).
-
-## Linux
+### 2) Linux
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/linux-engine.sh | bash
 ```
-Lalu set Engine URL di app ke `http://IP_LINUX:8080`.
+Lalu set URL server di app ke `http://IP_LINUX:3333`.
 
-## Model (contoh)
-- Gemma 2 2B Abliterated Q4_K_M (uncensored, ringan/stabil) — default
-- Llama 3.2 3B Abliterated Q4_K_M (uncensored)
-- Qwen2.5 3B Abliterated Q4_K_M (uncensored)
-- Dolphin 2.8 Mistral 7B v02 Q4_K_M (uncensored)
-- Dolphin 2.9 Llama 3 8B Q4_K_M (uncensored)
-- Llama 3.2 3B Instruct Q4_K_M (normal/safe)
-- Qwen2.5 1.5B Instruct Q4_K_M (normal/safe)
-- Phi-3.5 Mini Instruct Q4_K_M (normal/safe)
+## Model
+Gemma 2 2B Abliterated (default), Llama 3.2 3B Abliterated, Qwen2.5 3B Abliterated, Dolphin Mistral 7B, Dolphin Llama3 8B, Llama 3.2 3B Instruct, Qwen2.5 1.5B Instruct, Phi-3.5 Mini.
 
 ## Catatan
-- App UI mandiri. Inference lokal memakai engine llama.cpp yang dijalankan oleh 1 command (paling stabil untuk GGUF di Termux/Linux).
-- Jangan expose engine ke internet publik.
+- Download/install model dilakukan di dalam APK.
+- Inference GGUF memakai engine llama.cpp lokal (dijalankan oleh 1 command) — paling stabil di Android/Termux & Linux.
+- Jangan expose server ke internet publik.
