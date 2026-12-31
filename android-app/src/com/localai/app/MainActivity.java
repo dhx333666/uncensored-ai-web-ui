@@ -52,7 +52,7 @@ public class MainActivity extends Activity {
     private static final String KEY_ENGINE = "engine_url";
     private static final String KEY_CHATS = "chats_json";
     private static final String KEY_SKILLS = "skills_json";
-    private static final String DEFAULT_ENGINE = "http://127.0.0.1:8080";
+    private static final String DEFAULT_ENGINE = "http://127.0.0.1:3333";
     private static int BG = Color.parseColor("#07111f");
     private static int BG2 = Color.parseColor("#0d1b2f");
     private static int CARD = Color.parseColor("#12243d");
@@ -68,7 +68,7 @@ public class MainActivity extends Activity {
     private SharedPreferences prefs;
     private FrameLayout content;
     private LinearLayout navBar, chatPanel, modelsPanel, skillsPanel, setupPanel;
-    private WebView browserView;
+    private WebView webView, browserView;
     private ScrollView chatScroll;
     private LinearLayout chatList;
     private EditText chatInput, engineInput;
@@ -150,34 +150,14 @@ public class MainActivity extends Activity {
             if(v instanceof LinearLayout){ LinearLayout l=(LinearLayout)v; if(l.getChildCount()>1 && l.getChildAt(1) instanceof TextView) ((TextView)l.getChildAt(1)).setTextColor(a?ACCENT:MUTED);} }
     }
 
-    // ---------------- CHAT (native, standalone) ----------------
+    // ---------------- CHAT (WebView = same UI as website) ----------------
     private void buildChatPanel() {
         chatPanel = new LinearLayout(this); chatPanel.setOrientation(LinearLayout.VERTICAL); chatPanel.setBackgroundColor(BG);
         chatPanel.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         content.addView(chatPanel);
-
-        chatScroll = new ScrollView(this); chatScroll.setFillViewport(true);
-        chatList = new LinearLayout(this); chatList.setOrientation(LinearLayout.VERTICAL); chatList.setPadding(dp(14),dp(12),dp(14),dp(12));
-        chatScroll.addView(chatList);
-        chatPanel.addView(chatScroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-
-        LinearLayout composer = new LinearLayout(this); composer.setOrientation(LinearLayout.VERTICAL); composer.setBackgroundColor(BG2); composer.setPadding(dp(12),dp(10),dp(12),dp(10));
-        chatPanel.addView(composer, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-        LinearLayout row = new LinearLayout(this); row.setOrientation(LinearLayout.HORIZONTAL); row.setGravity(Gravity.CENTER_VERTICAL);
-        composer.addView(row);
-        chatInput = input("", "Ketik pesan..."); chatInput.setSingleLine(false); chatInput.setMaxLines(4);
-        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f); row.addView(chatInput, ilp);
-        TextView send = tv("Kirim", 13, Color.parseColor("#042a27"), true); send.setBackground(round(ACCENT, dp(14))); send.setPadding(dp(16),dp(12),dp(16),dp(12));
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT); slp.leftMargin=dp(8); row.addView(send, slp);
-        send.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){ sendMessage(); }});
-
-        LinearLayout tools = new LinearLayout(this); tools.setOrientation(LinearLayout.HORIZONTAL); tools.setPadding(0,dp(8),0,0); composer.addView(tools);
-        tools.addView(smallBtn("Hapus chat", new Runnable(){@Override public void run(){ clearChat(); }}));
-        View sp = new View(this); LinearLayout.LayoutParams spl=new LinearLayout.LayoutParams(dp(8),1); tools.addView(sp,spl);
-        tools.addView(smallBtn("Test engine", new Runnable(){@Override public void run(){ testConnection(true); }}));
-
-        renderChat();
+        webView = makeWebView(true);
+        webView.setVisibility(View.VISIBLE);
+        chatPanel.addView(webView, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
 
     private void renderChat() {
@@ -315,6 +295,35 @@ public class MainActivity extends Activity {
         browserView.setWebChromeClient(new WebChromeClient(){ @Override public boolean onConsoleMessage(ConsoleMessage cm){ return true; } });
     }
 
+
+    private WebView makeWebView(final boolean mainChat) {
+        WebView wv = new WebView(this);
+        wv.setBackgroundColor(BG);
+        WebSettings s = wv.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        s.setLoadWithOverviewMode(true);
+        s.setUseWideViewPort(true);
+        s.setSupportZoom(true);
+        s.setBuiltInZoomControls(true);
+        s.setDisplayZoomControls(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        String ua = s.getUserAgentString(); if (ua==null) ua="LocalAI"; s.setUserAgentString(ua+" LocalAI-APK/2.1");
+        wv.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                if (mainChat) { statusDot.setTextColor(Color.parseColor("#4ade80")); statusText.setText("Terhubung • " + url); }
+            }
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, android.webkit.WebResourceError error) {
+                if (mainChat && request != null && request.isForMainFrame()) { showConnectError("Server belum jalan di " + getEngineUrl()); }
+            }
+        });
+        wv.setWebChromeClient(new WebChromeClient(){ @Override public boolean onConsoleMessage(ConsoleMessage cm){ return true; } });
+        return wv;
+    }
     // ---------------- MODELS ----------------
     private void buildModelsPanel() {
         modelsPanel = panel();
@@ -368,7 +377,7 @@ public class MainActivity extends Activity {
         p.addView(chipText("2) Linux (Desktop/Server) — remote via IP"), lp(0,8,0,0));
         p.addView(chipText("3) APK langsung — chat/browser/model/skills di app; engine aktifkan dengan 1 command"), lp(0,8,0,0));
         addSection(p, "Engine URL");
-        engineInput = input(getEngineUrl(), "http://127.0.0.1:8080"); p.addView(engineInput, lp(0,8,0,0));
+        engineInput = input(getEngineUrl(), "http://127.0.0.1:3333"); p.addView(engineInput, lp(0,8,0,0));
         LinearLayout rr=row(p);
         rr.addView(btn("Simpan & Tes", true, new Runnable(){@Override public void run(){ saveEngineUrl(); testConnection(true); }}), rowLp(1f,0));
         rr.addView(btn("Buka Chat", false, new Runnable(){@Override public void run(){ saveEngineUrl(); showTab("chat"); }}), rowLp(1f,8));
@@ -405,7 +414,7 @@ public class MainActivity extends Activity {
         skillsPanel.setVisibility(tab.equals("skills")?View.VISIBLE:View.GONE);
         setupPanel.setVisibility(tab.equals("setup")?View.VISIBLE:View.GONE);
         refreshNav();
-        if(tab.equals("chat")) { titleText.setText("Local AI"); renderChat(); }
+        if(tab.equals("chat")) { titleText.setText("Local AI"); if(webView.getUrl()==null) webView.loadUrl(getEngineUrl()); statusText.setText("Tampilan website (sama)"); }
         if(tab.equals("browser")) { titleText.setText("Browser"); if(browserView.getUrl()==null) browserView.loadUrl("https://duckduckgo.com/"); statusText.setText("Browser in-app"); }
         if(tab.equals("models")) { titleText.setText("Models"); statusText.setText("Download model GGUF"); }
         if(tab.equals("skills")) { titleText.setText("Skills"); statusText.setText("Skill tersimpan di app"); }
@@ -445,6 +454,7 @@ public class MainActivity extends Activity {
         } catch(Exception e){ toast("Gagal download: "+e.getMessage()); }
     }
 
+    private void showConnectError(String msg){ statusDot.setTextColor(DANGER); statusText.setText(msg); toast("Server belum jalan. Buka tab Setup lalu jalankan 1 command."); }
     private void openDownloads(){ try{ startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)); } catch(Exception e){ toast("Buka folder Download manual"); } }
     private void openTermux(){ try{ Intent i=getPackageManager().getLaunchIntentForPackage("com.termux"); if(i!=null){ startActivity(i); return; } } catch(Exception ignored){} try{ startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://f-droid.org/en/packages/com.termux/"))); } catch(Exception e){ toast("Install Termux dari F-Droid"); } }
     private void copyText(String text){ try{ ClipboardManager cm=(ClipboardManager)getSystemService(Context.CLIPBOARD_SERVICE); cm.setPrimaryClip(ClipData.newPlainText("LocalAI",text)); toast("Disalin"); }catch(Exception e){ toast("Gagal copy"); } }

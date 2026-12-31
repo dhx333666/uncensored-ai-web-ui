@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Local AI — Uncensored Termux</title>
+<meta name="theme-color" content="#06101f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css" id="hljsTheme">
+<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/lib/highlight.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Color palette (overridden by body[data-color]) */
+  --bg-rgb:6,16,31; --surface-rgb:18,34,60; --border-rgb:255,255,255;
+  --text-rgb:247,251,255; --muted-rgb:210,225,244; --accent-rgb:122,231,214; --accent2-rgb:56,189,248;
+  --on-accent:#04232d;
+  /* Display style variables (overridden by body[data-style]) */
+  --panel-a:.10; --panel-a2:.16; --border-a:.30; --border-a2:.44;
+  --blur:30px; --aurora-a1:.34; --aurora-a2:.28; --shadow-a:.45; --sheen-a:.24;
+  /* Derived CSS variables used everywhere in the UI */
+  --bg:rgb(var(--bg-rgb));
+  --bg2:rgba(var(--surface-rgb),var(--panel-a));
+  --bg3:rgba(var(--surface-rgb),var(--panel-a2));
+  --bg4:rgba(var(--surface-rgb),1);
+  --line:rgba(var(--border-rgb),var(--border-a));
+  --line2:rgba(var(--border-rgb),var(--border-a2));
+  --text:rgb(var(--text-rgb));
+  --muted:rgba(var(--muted-rgb),.88);
+  --muted2:rgba(var(--muted-rgb),.62);
+  --accent:rgb(var(--accent-rgb));
+  --accent2:rgb(var(--accent2-rgb));
+  --user:rgba(var(--surface-rgb),var(--panel-a2));
+  --glass:blur(var(--blur)) saturate(170%);
+  --glass-border:rgba(var(--border-rgb),var(--border-a2));
+  --input-bg:rgba(var(--surface-rgb),var(--panel-a2));
+  --shadow:0 18px 50px rgba(0,0,0,var(--shadow-a)), inset 0 1px 0 rgba(255,255,255,var(--sheen-a));
+  --radius:16px;
+}
+
+html,body{height:100%;height:100dvh;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--accent)}
+
+/* ===== COLOR PALETTES (independent of display style) ===== */
+body[data-color="navy"]{--bg-rgb:6,16,31;--surface-rgb:18,34,60;--border-rgb:255,255,255;--text-rgb:247,251,255;--muted-rgb:210,225,244;--accent-rgb:122,231,214;--accent2-rgb:56,189,248;--on-accent:#04232d}
+body[data-color="dark"]{--bg-rgb:28,30,36;--surface-rgb:46,49,58;--border-rgb:255,255,255;--text-rgb:236,238,244;--muted-rgb:182,188,200;--accent-rgb:16,163,127;--accent2-rgb:56,189,248;--on-accent:#ffffff}
+body[data-color="black"]{--bg-rgb:0,0,0;--surface-rgb:18,18,18;--border-rgb:255,255,255;--text-rgb:245,245,245;--muted-rgb:176,176,176;--accent-rgb:16,163,127;--accent2-rgb:56,189,248;--on-accent:#ffffff}
+body[data-color="white"]{--bg-rgb:248,249,252;--surface-rgb:255,255,255;--border-rgb:32,38,48;--text-rgb:28,32,40;--muted-rgb:92,98,110;--accent-rgb:16,163,127;--accent2-rgb:37,99,235;--on-accent:#ffffff;--sheen-a:.06}
+body[data-color="violet"]{--bg-rgb:19,13,38;--surface-rgb:42,30,74;--border-rgb:255,255,255;--text-rgb:245,240,255;--muted-rgb:205,192,235;--accent-rgb:196,181,253;--accent2-rgb:244,114,182;--on-accent:#1b1035}
+body[data-color="rose"]{--bg-rgb:34,12,24;--surface-rgb:64,25,44;--border-rgb:255,255,255;--text-rgb:255,240,246;--muted-rgb:234,198,212;--accent-rgb:251,113,133;--accent2-rgb:251,191,36;--on-accent:#2b0812}
+body[data-color="custom"]{--on-accent:#ffffff}
+
+/* ===== DISPLAY STYLES (independent of color) ===== */
+body[data-style="liquid"]{--panel-a:.10;--panel-a2:.17;--border-a:.30;--border-a2:.44;--blur:30px;--aurora-a1:.34;--aurora-a2:.28;--shadow-a:.45;--sheen-a:.24}
+body[data-style="frost"]{--panel-a:.24;--panel-a2:.34;--border-a:.22;--border-a2:.34;--blur:16px;--aurora-a1:.16;--aurora-a2:.14;--shadow-a:.28;--sheen-a:.16}
+body[data-style="gradient"]{--panel-a:.55;--panel-a2:.68;--border-a:.20;--border-a2:.30;--blur:0px;--aurora-a1:.28;--aurora-a2:.24;--shadow-a:.30;--sheen-a:.10}
+body[data-style="solid"]{--panel-a:1;--panel-a2:1;--border-a:.14;--border-a2:.24;--blur:0px;--aurora-a1:0;--aurora-a2:0;--shadow-a:.22;--sheen-a:0}
+
+/* aurora background active only for liquid / gradient / frost */
+body:not([data-style="solid"]){
+  background-image:
+    radial-gradient(1000px 620px at 5% -10%, rgba(var(--accent-rgb),var(--aurora-a1)), transparent 55%),
+    radial-gradient(950px 600px at 95% 0%, rgba(var(--accent2-rgb),var(--aurora-a2)), transparent 52%),
+    radial-gradient(950px 620px at 50% 110%, rgba(var(--accent-rgb),var(--aurora-a1)), transparent 55%);
+}
+.liquid-bg{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+body[data-style="liquid"] .liquid-bg,body[data-style="gradient"] .liquid-bg{display:block}
+.liquid-bg .orb{position:absolute;border-radius:50%;opacity:.85;will-change:transform}
+.liquid-bg .orb1{width:460px;height:460px;left:-110px;top:60px;background:radial-gradient(circle,rgba(var(--accent-rgb),.42),transparent 70%);animation:orbFloat 18s ease-in-out infinite alternate}
+.liquid-bg .orb2{width:540px;height:540px;right:-140px;top:18%;background:radial-gradient(circle,rgba(var(--accent2-rgb),.40),transparent 70%);animation:orbFloat 22s ease-in-out infinite alternate-reverse}
+.liquid-bg .orb3{width:480px;height:480px;left:35%;bottom:-160px;background:radial-gradient(circle,rgba(var(--accent-rgb),.30),transparent 70%);animation:orbFloat 20s ease-in-out infinite alternate}
+.liquid-bg .mesh{position:absolute;inset:0;background-image:linear-gradient(rgba(var(--border-rgb),.05) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--border-rgb),.05) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(circle at 50% 50%,#000,transparent 75%)}
+@keyframes orbFloat{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(55px,-40px,0) scale(1.16)}}
+
+/* Glass sheen only for glass styles */
+body[data-style="liquid"] .composer,body[data-style="frost"] .composer,
+body[data-style="liquid"] .sugg,body[data-style="frost"] .sugg{
+  position:relative;overflow:hidden;
+}
+body[data-style="liquid"] .composer::before,body[data-style="frost"] .composer::before,
+body[data-style="liquid"] .sugg::before,body[data-style="frost"] .sugg::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 40%,transparent 70%,rgba(var(--accent-rgb),.08));
+}
+body[data-style="liquid"] .composer-wrap{background:linear-gradient(to top, rgba(var(--bg-rgb),.42) 55%, transparent)}
+body[data-style="liquid"] .msg.ai .msg-bubble{
+  background:rgba(var(--surface-rgb),var(--panel-a));border:1px solid var(--glass-border);
+  border-radius:18px;padding:12px 16px;margin:0 -16px;box-shadow:0 8px 30px rgba(0,0,0,.22);
+}
+body[data-style="frost"] .msg.ai .msg-bubble{
+  background:rgba(var(--surface-rgb),var(--panel-a));border:1px solid var(--glass-border);
+  border-radius:18px;padding:12px 16px;margin:0 -16px;box-shadow:var(--shadow);
+}
+body[data-style="solid"] .msg.ai .msg-bubble,
+body[data-style="gradient"] .msg.ai .msg-bubble{
+  background:var(--bg3);border:1px solid var(--line);border-radius:18px;padding:12px 16px;margin:0 -16px;
+}
+body[data-style="liquid"] .btn.primary,body[data-style="frost"] .btn.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:var(--glass-border);color:var(--on-accent);
+  box-shadow:0 8px 24px rgba(var(--accent2-rgb),.28);
+}
+body[data-style="liquid"] .chat-item.active,body[data-style="frost"] .chat-item.active{
+  background:rgba(var(--surface-rgb),var(--panel-a2));border:1px solid var(--glass-border);
+}
+body[data-style="liquid"] .content pre,body[data-style="frost"] .content pre{
+  background:rgba(var(--bg-rgb),.55);border-color:var(--glass-border);backdrop-filter:var(--glass);
+}
+body[data-style="liquid"] .empty h1,body[data-style="gradient"] .empty h1{
+  background:linear-gradient(95deg,var(--text),var(--accent),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+body[data-color="white"] .btn.primary{color:var(--on-accent)}
+
+/* ===== LAYOUT ===== */
+.app{display:flex;height:100%;height:100dvh;width:100%;position:relative;z-index:1}
+.sidebar{
+  width:280px;min-width:280px;background:var(--bg2);border-right:1px solid var(--line);
+  display:flex;flex-direction:column;transition:transform .22s ease, background .2s;
+  backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);
+}
+.brand{padding:16px 14px 12px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.logo{
+  width:36px;height:36px;border-radius:10px;overflow:hidden;
+  background:linear-gradient(135deg,var(--accent),#3b82f6);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#fff;flex-shrink:0;
+  box-shadow:0 6px 18px rgba(0,0,0,.2);
+}
+.logo img{width:100%;height:100%;object-fit:cover;display:block}
+.msg-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+body[data-style="liquid"] .logo,body[data-style="frost"] .logo{box-shadow:0 8px 24px rgba(var(--accent-rgb),.25)}
+.brand .title{font-weight:700;font-size:15px;line-height:1.1}
+.brand .sub{font-size:11px;color:var(--muted2);margin-top:2px}
+.side-actions{padding:10px;display:flex;gap:8px}
+.btn{
+  background:transparent;border:1px solid var(--line2);color:var(--text);padding:10px 12px;border-radius:12px;
+  display:inline-flex;align-items:center;gap:8px;transition:.16s;white-space:nowrap;
+}
+.btn:hover{background:var(--bg3)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#06261f;font-weight:600}
+body[data-color="dark"] .btn.primary,body[data-color="black"] .btn.primary,body[data-color="white"] .btn.primary{color:var(--on-accent)}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.ghost{border-color:transparent}
+.btn.block{width:100%;justify-content:center}
+.btn.small{padding:7px 10px;font-size:12px;border-radius:10px}
+.btn.icon{width:38px;height:38px;padding:0;justify-content:center}
+.search-wrap{padding:0 10px 10px}
+.search{
+  width:100%;background:var(--input-bg);border:1px solid var(--line);color:var(--text);
+  padding:10px 12px;border-radius:12px;outline:none;backdrop-filter:var(--glass);
+}
+.search:focus{border-color:var(--accent)}
+.chat-list{flex:1;overflow-y:auto;padding:4px 8px 10px}
+.chat-list::-webkit-scrollbar,.chat-area::-webkit-scrollbar,.modal::-webkit-scrollbar{width:6px}
+.chat-list::-webkit-scrollbar-thumb,.chat-area::-webkit-scrollbar-thumb,.modal::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+.group-label{padding:10px 10px 6px;font-size:11px;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.chat-item{padding:10px 10px;border-radius:12px;cursor:pointer;display:flex;align-items:center;gap:8px;margin:2px 0;color:var(--text)}
+.chat-item:hover{background:var(--bg3)}
+.chat-item.active{background:var(--bg3);border:1px solid var(--line)}
+.chat-item .name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.chat-item .del{opacity:0;color:var(--muted2);border:none;background:transparent;padding:2px 4px;border-radius:6px;font-size:12px}
+.chat-item:hover .del,.chat-item.active .del{opacity:1}
+.chat-item .del:hover{color:#ff6b6b;background:rgba(255,0,0,.08)}
+.sidebar-footer{padding:10px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.profile-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;cursor:pointer}
+.profile-row:hover{background:var(--bg3)}
+.avatar{width:32px;height:32px;border-radius:999px;background:linear-gradient(135deg,#64748b,#475569);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;overflow:hidden;flex-shrink:0;color:#fff}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.profile-meta{min-width:0;flex:1}
+.profile-meta .pname{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-meta .pdesc{font-size:11px;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:transparent;position:relative}
+.topbar{
+  height:58px;min-height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:env(safe-area-inset-top);
+  border-bottom:1px solid var(--line);background:var(--bg2);backdrop-filter:var(--glass);
+  -webkit-backdrop-filter:var(--glass);position:sticky;top:0;z-index:20;
+}
+.topbar-left{display:flex;align-items:center;gap:10px;min-width:0}
+.mobile-menu{display:none}
+.model-pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid transparent;cursor:pointer;min-width:0}
+.model-pill:hover{background:var(--bg3);border-color:var(--line)}
+.model-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:320px}
+.model-sub{font-size:11px;color:var(--muted2)}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#666;flex-shrink:0}
+.status-dot.ok{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.14)}
+.status-dot.bad{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.14)}
+.chat-area{flex:1;overflow-y:auto;padding:28px 16px 170px;overscroll-behavior:contain}
+.thread{max-width:840px;margin:0 auto;display:flex;flex-direction:column;gap:26px}
+.msg{display:flex;gap:14px;align-items:flex-start}
+.msg.user{flex-direction:row-reverse}
+.msg .msg-avatar{
+  width:32px;height:32px;border-radius:999px;background:var(--bg4);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;flex-shrink:0;margin-top:2px;color:var(--text)
+}
+.msg.user .msg-avatar{background:linear-gradient(135deg,#475569,#64748b);color:#fff}
+.msg.ai .msg-avatar{background:linear-gradient(135deg,var(--accent),#3b82f6);color:#fff}
+.msg-bubble{max-width:100%;min-width:0}
+.msg.user .msg-bubble{background:var(--user);padding:12px 16px;border-radius:18px;max-width:min(80%,720px);border:1px solid var(--line)}
+.msg.ai .msg-bubble{padding:2px 0;max-width:100%;width:100%}
+.msg-role{font-size:12px;color:var(--muted2);margin-bottom:6px;font-weight:600}
+.msg.user .msg-role{text-align:right}
+.content{line-height:1.75;font-size:15px;color:var(--text);word-wrap:break-word}
+.content p{margin:0 0 10px}.content p:last-child{margin-bottom:0}
+.content ul,.content ol{margin:8px 0 10px 22px}.content li{margin:4px 0}
+.content h1,.content h2,.content h3{margin:16px 0 8px;line-height:1.3}
+.content pre{background:var(--input-bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow:auto;margin:10px 0}
+.content code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.content :not(pre)>code{background:var(--bg3);padding:2px 6px;border-radius:6px}
+.content table{border-collapse:collapse;margin:10px 0;width:100%;display:block;overflow:auto}
+.content th,.content td{border:1px solid var(--line2);padding:8px 10px;text-align:left}
+.content a{color:#38bdf8}
+.msg-actions{display:flex;gap:6px;margin-top:8px;opacity:0;transition:.15s}
+.msg:hover .msg-actions{opacity:1}
+.icon-btn{background:transparent;border:none;color:var(--muted2);padding:5px 7px;border-radius:7px;font-size:12px}
+.icon-btn:hover{background:var(--bg3);color:var(--text)}
+.typing{display:inline-flex;gap:5px;padding:8px 2px}
+.typing span{width:7px;height:7px;background:var(--muted2);border-radius:50%;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-5px);opacity:1}}
+.empty{max-width:760px;margin:7vh auto 0;text-align:center;padding:20px}
+.empty h1{font-size:32px;margin-bottom:10px;letter-spacing:-.03em}
+.empty p{color:var(--muted);font-size:15px;margin-bottom:26px}
+.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;text-align:left}
+.sugg{
+  background:var(--bg2);border:1px solid var(--line);padding:14px;border-radius:16px;color:var(--text);
+  cursor:pointer;min-height:72px;backdrop-filter:var(--glass);transition:.16s;
+}
+.sugg:hover{background:var(--bg3);border-color:var(--line2);transform:translateY(-1px)}
+.sugg .s-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.sugg .s-sub{font-size:12px;color:var(--muted2)}
+.composer-wrap{
+  position:absolute;left:0;right:0;bottom:0;padding:14px 16px calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, var(--bg) 70%, transparent);
+}
+.composer{
+  max-width:840px;margin:0 auto;background:var(--bg3);border:1px solid var(--line2);border-radius:24px;
+  box-shadow:var(--shadow);padding:10px 10px 8px;backdrop-filter:var(--glass);-webkit-backdrop-filter:var(--glass);
+}
+.composer-top{display:flex;gap:10px;align-items:flex-end;padding:0 4px}
+#prompt{flex:1;background:transparent;border:none;outline:none;resize:none;min-height:26px;max-height:220px;line-height:1.5;padding:8px 4px;font-size:15px;color:var(--text)}
+#prompt::placeholder{color:var(--muted2)}
+.send-btn{
+  width:38px;height:38px;border-radius:999px;border:none;background:var(--accent);color:#06261f;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;
+}
+body[data-style="solid"] .send-btn{background:var(--accent);color:var(--on-accent)}
+.send-btn:hover{filter:brightness(1.08)}
+.send-btn:disabled{opacity:.45;cursor:not-allowed}
+.send-btn.stop{background:#ef4444;color:#fff}
+.composer-bottom{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 4px 0;margin-top:4px}
+.tools-left{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tool-btn{background:transparent;border:none;color:var(--muted);padding:7px 10px;border-radius:10px;font-size:12px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.tool-btn:hover{background:var(--bg4);color:var(--text)}
+.tool-btn.active{color:#86efac;background:rgba(16,163,127,.15)}
+.composer-note{font-size:11px;color:var(--muted2);padding-right:6px;text-align:right}
+.attach-row{display:flex;gap:8px;flex-wrap:wrap;padding:0 6px 6px}
+.chip{display:inline-flex;align-items:center;gap:8px;background:var(--bg4);border:1px solid var(--line2);color:var(--text);padding:6px 10px;border-radius:999px;font-size:12px}
+.chip button{background:none;border:none;color:var(--muted2);font-size:14px;line-height:1}
+.chip button:hover{color:var(--text)}
+.slash-menu{
+  position:absolute;left:16px;right:16px;bottom:100%;margin-bottom:10px;max-width:840px;margin-left:auto;margin-right:auto;
+  background:var(--bg2);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);
+  overflow:hidden;display:none;z-index:30;backdrop-filter:var(--glass);
+}
+.slash-menu.show{display:block}
+.slash-item{padding:10px 12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;border-bottom:1px solid var(--line)}
+.slash-item:last-child{border-bottom:none}
+.slash-item:hover,.slash-item.active{background:var(--bg3)}
+.slash-cmd{font-family:ui-monospace,monospace;font-size:12px;color:#bdebdc;background:rgba(16,163,127,.16);padding:2px 6px;border-radius:6px;min-width:90px}
+.slash-desc{font-size:12px;color:var(--muted)}
+/* modal & settings */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;backdrop-filter:blur(4px)}
+.modal-backdrop.show{display:flex}
+.modal{
+  width:min(880px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg2);
+  border:1px solid var(--line2);border-radius:20px;box-shadow:var(--shadow);backdrop-filter:var(--glass);
+}
+.modal-header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;position:sticky;top:0;background:var(--bg2);z-index:2;backdrop-filter:var(--glass)}
+.modal-header h2{font-size:17px;font-weight:600}
+.modal-body{padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.settings-grid{display:grid;grid-template-columns:200px 1fr;gap:18px;min-height:420px}
+.settings-nav{display:flex;flex-direction:column;gap:4px;border-right:1px solid var(--line);padding-right:12px}
+.settings-nav button{
+  text-align:left;background:transparent;border:none;padding:10px 12px;border-radius:10px;color:var(--muted);font-size:13px;
+}
+.settings-nav button:hover{background:var(--bg3);color:var(--text)}
+.settings-nav button.active{background:var(--bg3);color:var(--text);font-weight:600}
+.settings-panel{display:none;flex-direction:column;gap:14px}
+.settings-panel.active{display:flex}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:12px;color:var(--text);font-weight:600}
+.field .hint{font-size:11px;color:var(--muted2);line-height:1.5}
+.input,.textarea,select.input{
+  background:var(--input-bg);border:1px solid var(--line2);color:var(--text);
+  padding:10px 12px;border-radius:11px;outline:none;width:100%;backdrop-filter:var(--glass);
+}
+.input:focus,.textarea:focus{border-color:var(--accent)}
+.textarea{min-height:110px;resize:vertical;line-height:1.5}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.divider{height:1px;background:var(--line);margin:2px 0}
+.small-muted{font-size:12px;color:var(--muted2)}
+.kbd{font-family:ui-monospace,monospace;background:var(--bg3);padding:1px 5px;border-radius:5px;font-size:11px}
+.toast{position:fixed;top:14px;right:14px;background:var(--bg3);color:var(--text);padding:10px 14px;border-radius:12px;border:1px solid var(--line2);box-shadow:var(--shadow);z-index:200;opacity:0;transform:translateY(-8px);pointer-events:none;transition:.2s;backdrop-filter:var(--glass)}
+.toast.show{opacity:1;transform:translateY(0)}
+.banner{max-width:840px;margin:0 auto 16px;background:rgba(234,179,8,.10);border:1px solid rgba(234,179,8,.35);color:#f6e7b2;padding:10px 12px;border-radius:12px;font-size:12px;display:none}
+.banner.show{display:block}
+.theme-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.theme-card{
+  padding:12px;border-radius:14px;border:2px solid var(--line);cursor:pointer;background:var(--bg3);
+  display:flex;align-items:center;gap:10px;transition:.15s;
+}
+.theme-card.active{border-color:var(--accent);box-shadow:0 0 0 3px rgba(16,163,127,.12)}
+.theme-swatch{width:34px;height:34px;border-radius:10px;flex-shrink:0;border:1px solid rgba(255,255,255,.15)}
+.sw-navy{background:linear-gradient(135deg,#06101f,#38bdf8)}
+.sw-dark{background:linear-gradient(135deg,#1c1e24,#10a37f)}
+.sw-black{background:linear-gradient(135deg,#000,#333)}
+.sw-white{background:#fff;border-color:#ccc}
+.sw-violet{background:linear-gradient(135deg,#130d26,#c4b5fd)}
+.sw-rose{background:linear-gradient(135deg,#220c18,#fb7185)}
+.sw-liquid{background:radial-gradient(circle at 20% 20%,#7ae7d6,#3b82f6 45%,#0a1120 100%)}
+.sw-frost{background:linear-gradient(135deg,rgba(255,255,255,.65),rgba(122,231,214,.35))}
+.sw-gradient{background:linear-gradient(135deg,#7ae7d6,#8b5cf6 60%,#0f172a)}
+.sw-solid{background:#2f2f2f}
+.theme-card .tname{font-size:13px;font-weight:600}
+.theme-card .tsub{font-size:11px;color:var(--muted2)}
+.drawer-backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:40}
+@media (max-width: 900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:50;transform:translateX(-105%);box-shadow:var(--shadow);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);max-width:86vw}
+  .sidebar.open{transform:translateX(0)}
+  .drawer-backdrop.show{display:block}
+  .mobile-menu{display:inline-flex}
+  .topbar{height:54px;min-height:54px;padding:0 8px;padding-top:env(safe-area-inset-top)}
+  .model-pill{padding:6px 6px;gap:4px}
+  .model-name{max-width:130px;font-size:13px}
+  .model-sub{font-size:10px}
+  .topbar-right{gap:2px}
+  .btn.icon{width:34px;height:34px}
+  .chat-area{padding:14px 12px 185px;-webkit-overflow-scrolling:touch}
+  .thread{gap:20px}
+  .msg{gap:9px}
+  .msg .msg-avatar{width:28px;height:28px;font-size:11px}
+  .content{font-size:14.5px;line-height:1.65}
+  .empty{margin:4vh auto 0;padding:8px}
+  .empty h1{font-size:25px}
+  .empty p{font-size:13px;margin-bottom:18px}
+  .suggestions{grid-template-columns:1fr;gap:8px}
+  .sugg{min-height:58px;padding:11px 12px}
+  .msg.user .msg-bubble{max-width:88%;padding:10px 13px}
+  body[data-style="liquid"] .msg.ai .msg-bubble,body[data-style="frost"] .msg.ai .msg-bubble{margin:0 -8px;padding:10px 12px}
+  .composer-wrap{padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+  .composer{border-radius:20px;padding:8px 8px 4px}
+  .composer-top{gap:6px}
+  #prompt{font-size:15px;padding:7px 2px;min-height:24px}
+  .composer-bottom{margin-top:2px;padding-top:4px;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .composer-bottom::-webkit-scrollbar{display:none}
+  .tools-left{flex-wrap:nowrap;gap:2px}
+  .tool-btn{padding:6px 8px;font-size:11.5px;white-space:nowrap}
+  .composer-note{display:none}
+  .slash-menu{left:8px;right:8px;max-height:45vh;overflow-y:auto}
+  .modal{max-height:calc(100dvh - 24px);border-radius:16px}
+  .modal-header{padding:12px 14px}
+  .modal-body{padding:14px}
+  .grid2,.row{grid-template-columns:1fr;display:grid}
+  .settings-grid{grid-template-columns:1fr;min-height:0;gap:12px}
+  .settings-nav{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--line);padding:0 0 8px;gap:4px}
+  .settings-nav button{white-space:nowrap;padding:8px 10px}
+  .theme-cards{grid-template-columns:1fr 1fr}
+  .liquid-bg .mesh{display:none}
+  .topbar-right .hide-sm{display:none}
+  #engineText{display:none}
+  /* Android Chrome stability: static aurora + no live backdrop-filter repaints = no flicker/glitch */
+  .liquid-bg .orb{animation:none!important;will-change:auto}
+  .shimmer-text{animation:none;background:none;-webkit-text-fill-color:var(--text)}
+  body[data-style="liquid"] .sidebar,body[data-style="liquid"] .topbar,body[data-style="liquid"] .composer,body[data-style="liquid"] .modal,
+  body[data-style="frost"] .sidebar,body[data-style="frost"] .topbar,body[data-style="frost"] .composer,body[data-style="frost"] .modal{backdrop-filter:none;-webkit-backdrop-filter:none}
+  body[data-style="liquid"] .composer,body[data-style="frost"] .composer{background:rgba(var(--surface-rgb),.82)}
+  body[data-style="liquid"] .sidebar,body[data-style="frost"] .sidebar{background:rgba(var(--surface-rgb),.76)}
+  body[data-style="liquid"] .topbar,body[data-style="frost"] .topbar{background:rgba(var(--surface-rgb),.78)}
+  body[data-style="liquid"] .content pre,body[data-style="frost"] .content pre{backdrop-filter:none;-webkit-backdrop-filter:none}
+}
+@media (prefers-reduced-motion: reduce){
+  .liquid-bg .orb,.spin,.pulse,.shimmer-text,.typing-cursor,.code-progress,.msg-new,.activity-card,.stage-row{animation:none!important}
+}
+
+/* ===== ANIMATIONS: thinking, tool/command, typing, code, browser ===== */
+.msg-new{animation:msgIn .22s cubic-bezier(.2,.8,.2,1) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.activity-card{
+  will-change:contents;display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:16px;
+  background:var(--bg3);border:1px solid var(--line2);color:var(--muted);
+  font-size:12px;box-shadow:var(--shadow);margin:4px 0 10px;backdrop-filter:var(--glass);
+  animation:msgIn .22s both;max-width:560px;
+}
+.activity-head{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--text)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.20);border-top-color:var(--accent);animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 1.05s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.82)}50%{opacity:1;transform:scale(1.25)}}
+.shimmer-text{
+  background:linear-gradient(90deg,var(--muted2) 20%,var(--text) 50%,var(--muted2) 80%);
+  background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shimmer 1.4s linear infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.stage-row{display:flex;align-items:center;gap:8px;color:var(--muted2);font-size:11.5px;animation:msgIn .2s both}
+.stage-row.done{color:#86efac}
+.stage-row.done .spin{border-top-color:#22c55e;animation:none}
+.typing-cursor{display:inline-block;width:8px;height:1.05em;background:var(--accent);vertical-align:-2px;margin-left:2px;border-radius:2px;animation:caret .75s steps(1) infinite}
+@keyframes caret{0%,49%{opacity:1}50%,100%{opacity:0}}
+.code-progress{position:absolute;top:0;left:0;height:2px;width:38%;background:linear-gradient(90deg,transparent,var(--accent),#38bdf8,transparent);animation:codeRun 1.15s ease-in-out infinite;border-radius:99px}
+@keyframes codeRun{0%{left:-38%}100%{left:100%}}
+.browser-result{background:var(--bg3);border:1px solid var(--line2);border-radius:16px;padding:12px 14px;margin:8px 0;font-size:13px;line-height:1.6;animation:msgIn .24s both}
+.browser-result .br-title{font-weight:600;color:var(--text);margin-bottom:3px}
+.browser-result .br-url{font-size:11px;color:var(--muted2);word-break:break-all}
+.browser-result a{color:#38bdf8;text-decoration:none}
+.browser-result .br-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+
+</style>
+</head>
+<body>
+<div class="liquid-bg"><span class="orb orb1"></span><span class="orb orb2"></span><span class="orb orb3"></span><span class="mesh"></span></div>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="logo"><img src="/logo.svg" alt="Local AI"></div>
+      <div style="min-width:0">
+        <div class="title" data-i18n="brandTitle">Local AI</div>
+        <div class="sub" data-i18n="brandSub">uncensored • termux • local</div>
+      </div>
+    </div>
+    <div class="side-actions">
+      <button class="btn primary block" onclick="newChat()">＋ <span data-i18n="newChat">New chat</span></button>
+    </div>
+    <div class="search-wrap"><input id="chatSearch" class="search" data-i18n-ph="searchChats" oninput="renderChatList()"></div>
+    <div class="chat-list" id="chatList"></div>
+    <div class="sidebar-footer">
+      <button class="btn small" onclick="openSettings('general')">⚙ <span data-i18n="settings">Settings</span></button>
+      <button class="btn small" onclick="openSkills()">⚡ <span data-i18n="skillsMcp">Skills / MCP</span></button>
+      <div class="profile-row" onclick="openProfile()">
+        <div class="avatar" id="sideAvatar">U</div>
+        <div class="profile-meta">
+          <div class="pname" id="sideName">User</div>
+          <div class="pdesc" id="sideDesc">Local profile</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeSidebar()"></div>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <button class="btn ghost icon mobile-menu" onclick="openSidebar()" aria-label="Menu">☰</button>
+        <div class="model-pill" onclick="openSettings('general')" title="Settings">
+          <div style="min-width:0">
+            <div class="model-name" id="topModel">Loading model...</div>
+            <div class="model-sub" id="topModelSub">local llama.cpp</div>
+          </div>
+          <span style="color:var(--muted2)">▾</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="status-dot" id="engineDot"></div>
+        <span class="small-muted hide-sm" id="engineText">checking...</span>
+        <button class="btn small ghost hide-sm" onclick="exportChat()" data-i18n="export">Export</button>
+        <button class="btn small ghost icon" onclick="openInstall()" title="Pasang pintasan di HP">📲</button>
+        <button class="btn small ghost icon" onclick="toggleLanguage()" title="ID / EN">🌐</button>
+        <button class="btn small ghost icon" onclick="openSettings('appearance')" title="Theme">◐</button>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="banner" id="engineBanner"></div>
+      <div class="thread" id="thread"></div>
+      <div class="empty" id="emptyState">
+        <h1 id="helloTitle">How can I help you today?</h1>
+        <p id="emptySub"></p>
+        <div class="suggestions" id="suggestions"></div>
+      </div>
+    </div>
+
+    <div class="composer-wrap">
+      <div class="slash-menu" id="slashMenu"></div>
+      <div class="composer">
+        <div class="attach-row" id="attachRow"></div>
+        <div class="composer-top">
+          <button class="tool-btn" onclick="pickFile()" title="Attach" aria-label="Attach">＋</button>
+          <input type="file" id="fileInput" accept="image/*,.pdf,.txt,.md,.json,.js,.py,.html,.css,.sh" style="display:none" onchange="handleFile(event)">
+          <textarea id="prompt" rows="1" data-i18n-ph="promptPlaceholder" oninput="autoGrow(); handlePromptInput()" onkeydown="handleKey(event)"></textarea>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 11L12 6L17 11M12 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="composer-bottom">
+          <div class="tools-left">
+            <button class="tool-btn" id="agentBtn" onclick="toggleAgentMode()">🖥 <span data-i18n="agent">Agent</span></button>
+            <button class="tool-btn" onclick="openBrowserTool()" title="Web search / browser">🌐 <span data-i18n="browserTool">Browser</span></button>
+            <button class="tool-btn" onclick="openSkills()">⚡ <span data-i18n="skills">Skills</span></button>
+            <button class="tool-btn" onclick="openSettings('general')">⚙ <span data-i18n="settings">Settings</span></button>
+            <button class="tool-btn" onclick="clearChatMessages()">🧹 <span data-i18n="clear">Clear</span></button>
+          </div>
+          <div class="composer-note" id="composerNote"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Full Settings Modal (ChatGPT app style) -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 data-i18n="settings">Settings</h2>
+      <button class="btn small" onclick="closeModal('settingsModal')" data-i18n="close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="settings-grid">
+        <div class="settings-nav" id="settingsNav">
+          <button class="active" data-tab="general" onclick="switchSettingsTab('general')" data-i18n="tabGeneral">General</button>
+          <button data-tab="appearance" onclick="switchSettingsTab('appearance')" data-i18n="tabAppearance">Appearance</button>
+          <button data-tab="language" onclick="switchSettingsTab('language')" data-i18n="tabLanguage">Language</button>
+          <button data-tab="personalization" onclick="switchSettingsTab('personalization')" data-i18n="tabPersonalization">Personalization</button>
+          <button data-tab="agent" onclick="switchSettingsTab('agent')" data-i18n="tabAgent">Agent & Terminal</button>
+          <button data-tab="model" onclick="switchSettingsTab('model')" data-i18n="tabModel">Model & Context</button>
+          <button data-tab="models" onclick="switchSettingsTab('models');renderModelCatalog()" data-i18n="tabModels">Model Catalog</button>
+        </div>
+
+        <div>
+          <div class="settings-panel active" id="tab-general">
+            <div class="field">
+              <label data-i18n="systemPrompt">System Prompt (Global)</label>
+              <textarea id="setSystem" class="textarea" data-i18n-ph="systemPlaceholder"></textarea>
+              <div class="hint" data-i18n="systemHint">Dipakai untuk semua chat baru. Model uncensored tetap mengikuti file GGUF lokal.</div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label data-i18n="temperature">Temperature</label>
+                <input id="setTemp" type="range" min="0" max="2" step="0.05" oninput="document.getElementById('tempVal').textContent=this.value">
+                <div class="small-muted"><span id="tempVal"></span></div>
+              </div>
+              <div class="field">
+                <label data-i18n="streaming">Streaming</label>
+                <select id="setStream" class="input"><option value="true" data-i18n="enabled">Enabled</option><option value="false" data-i18n="disabled">Disabled</option></select>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn primary" onclick="saveSettings()" data-i18n="save">Save</button>
+              <button class="btn" onclick="resetSettings()" data-i18n="reset">Reset</button>
+            </div>
+          </div>
+
+          <div class="settings-panel" id="tab-appearance">
+            <div class="field">
+              <label data-i18n="colorLabel">Warna / Color</label>
+              <div class="theme-cards" id="colorCards">
+                <div class="theme-card" data-color="navy" onclick="selectColor('navy')"><div class="theme-swatch sw-navy"></div><div><div class="tname">Navy Aurora</div><div class="tsub" data-i18n="colorNavySub">Biru gelap</div></div></div>
+                <div class="theme-card" data-color="dark" onclick="selectColor('dark')"><div class="theme-swatch sw-dark"></div><div><div class="tname">Charcoal</div><div class="tsub" data-i18n="colorDarkSub">Abu gelap</div></div></div>
+                <div class="theme-card" data-color="black" onclick="selectColor('black')"><div class="theme-swatch sw-black"></div><div><div class="tname">Black</div><div class="tsub" data-i18n="colorBlackSub">Hitam pekat</div></div></div>
+                <div class="theme-card" data-color="white" onclick="selectColor('white')"><div class="theme-swatch sw-white"></div><div><div class="tname">White</div><div class="tsub" data-i18n="colorWhiteSub">Putih bersih</div></div></div>
+                <div class="theme-card" data-color="violet" onclick="selectColor('violet')"><div class="theme-swatch sw-violet"></div><div><div class="tname">Violet</div><div class="tsub" data-i18n="colorVioletSub">Ungu neon</div></div></div>
+                <div class="theme-card" data-color="rose" onclick="selectColor('rose')"><div class="theme-swatch sw-rose"></div><div><div class="tname">Rose</div><div class="tsub" data-i18n="colorRoseSub">Merah muda</div></div></div>
+              </div>
+              <div class="hint" data-i18n="colorHint">Warna bebas dipilih, terpisah dari tampilan (Liquid Glass tetap bisa dipakai di warna apa pun).</div>
+            </div>
+            <div class="field">
+              <label>🎨 <span data-i18n="customColor">Warna Custom / Bebas</span></label>
+              <div class="row" style="grid-template-columns:repeat(3,1fr);gap:8px">
+                <div><div class="small-muted" style="margin-bottom:4px" data-i18n="bgColor">Background</div><input id="setBgColor" type="color" class="input" style="height:42px;padding:3px" oninput="setCustomColors()"></div>
+                <div><div class="small-muted" style="margin-bottom:4px" data-i18n="accentColor">Accent</div><input id="setAccentColor" type="color" class="input" style="height:42px;padding:3px" oninput="setCustomColors()"></div>
+                <div><div class="small-muted" style="margin-bottom:4px" data-i18n="textColor">Text</div><input id="setTextColor" type="color" class="input" style="height:42px;padding:3px" oninput="setCustomColors()"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label data-i18n="styleLabel">Tampilan / Display Style</label>
+              <div class="theme-cards" id="styleCards">
+                <div class="theme-card" data-style="liquid" onclick="selectStyle('liquid')"><div class="theme-swatch sw-liquid"></div><div><div class="tname">Liquid Glass</div><div class="tsub" data-i18n="styleLiquidSub">Kaca transparan + aurora</div></div></div>
+                <div class="theme-card" data-style="frost" onclick="selectStyle('frost')"><div class="theme-swatch sw-frost"></div><div><div class="tname">Frosted Glass</div><div class="tsub" data-i18n="styleFrostSub">Kaca buram lembut</div></div></div>
+                <div class="theme-card" data-style="gradient" onclick="selectStyle('gradient')"><div class="theme-swatch sw-gradient"></div><div><div class="tname">Gradient</div><div class="tsub" data-i18n="styleGradientSub">Gradasi tanpa blur</div></div></div>
+                <div class="theme-card" data-style="solid" onclick="selectStyle('solid')"><div class="theme-swatch sw-solid"></div><div><div class="tname">Solid</div><div class="tsub" data-i18n="styleSolidSub">Bersih &amp; cepat</div></div></div>
+              </div>
+              <div class="hint" data-i18n="styleHint">Pilih efek tampilan bebas: Liquid Glass, Frosted, Gradient, atau Solid — digabung dengan warna mana pun.</div>
+            </div>
+            <div class="row"><button class="btn primary" onclick="saveSettings()" data-i18n="save">Save</button></div>
+          </div>
+
+          <div class="settings-panel" id="tab-language">
+            <div class="field">
+              <label data-i18n="language">Language / Bahasa</label>
+              <select id="setLang" class="input" onchange="applyLanguage(this.value); persistSettings()">
+                <option value="id">Bahasa Indonesia</option>
+                <option value="en">English</option>
+              </select>
+              <div class="hint" data-i18n="langHint">Seluruh menu UI ikut berubah. Percakapan dengan model tetap bisa dalam bahasa apa pun.</div>
+            </div>
+          </div>
+
+          <div class="settings-panel" id="tab-personalization">
+            <div class="grid2">
+              <div class="field"><label data-i18n="yourName">Your name</label><input id="profName" class="input"></div>
+              <div class="field"><label data-i18n="assistantName">Assistant name</label><input id="profAssistant" class="input"></div>
+            </div>
+            <div class="grid2">
+              <div class="field"><label data-i18n="avatarUrl">Avatar URL</label><input id="profAvatar" class="input"></div>
+              <div class="field"><label data-i18n="assistantAvatarUrl">Assistant Avatar URL</label><input id="profAssistantAvatar" class="input"></div>
+            </div>
+            <div class="field"><label data-i18n="bio">Bio / note</label><textarea id="profBio" class="textarea"></textarea></div>
+            <div class="row"><button class="btn primary" onclick="saveProfile()" data-i18n="saveProfile">Save profile</button></div>
+          </div>
+
+          <div class="settings-panel" id="tab-agent">
+            <div class="grid2">
+              <div class="field">
+                <label data-i18n="defaultMode">Default mode</label>
+                <select id="setAgentMode" class="input">
+                  <option value="false" data-i18n="chatOnly">Chat biasa</option>
+                  <option value="true" data-i18n="agentMode">Agent mode</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="terminalAccess">Terminal access</label>
+                <select id="setTerminal" class="input">
+                  <option value="true" data-i18n="enabled">Enabled</option>
+                  <option value="false" data-i18n="disabled">Disabled</option>
+                </select>
+              </div>
+            </div>
+            <div class="hint" data-i18n="agentHint">Gunakan <span class="kbd">/term ls -la</span> untuk menjalankan command Termux. Bisa dimatikan kapan saja.</div>
+            <div class="row"><button class="btn primary" onclick="saveSettings()" data-i18n="save">Save</button></div>
+          </div>
+
+          <div class="settings-panel" id="tab-model">
+            <div class="field">
+              <label data-i18n="model">Model</label>
+              <select id="setModel" class="input"></select>
+              <div class="hint" data-i18n="modelHint">Model GGUF lokal yang sudah kamu pasang. Tidak ada perubahan pada model uncensored.</div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label data-i18n="contextMode">Context mode</label>
+                <select id="setContextMode" class="input">
+                  <option value="unlimited" data-i18n="ctxUnlimited">Unlimited (no UI cap)</option>
+                  <option value="limited" data-i18n="ctxLimited">Limited</option>
+                </select>
+              </div>
+              <div class="field">
+                <label data-i18n="maxTokens">Max output tokens (limited)</label>
+                <input id="setMaxTokens" class="input" type="number" min="0" step="64" placeholder="0 = auto">
+              </div>
+            </div>
+            <div class="hint" data-i18n="ctxHint">Batas nyata context tetap bergantung pada RAM dan context size llama-server.</div>
+            <div class="row"><button class="btn primary" onclick="saveSettings()" data-i18n="save">Save</button></div>
+          </div>
+
+          <div class="settings-panel" id="tab-models">
+            <div class="field">
+              <label data-i18n="modelCatalog">Katalog Model (Uncensored + Normal)</label>
+              <div class="hint" data-i18n="modelCatalogHint">Pilih model, salin perintah wget/curl, lalu jalankan di Termux/Linux. Setelah download selesai, restart server dan pilih model.</div>
+            </div>
+            <div id="modelCatalogList" style="display:flex;flex-direction:column;gap:10px"></div>
+            <div class="divider"></div>
+            <div class="field">
+              <label data-i18n="connectTermux">Hubungkan ke Termux / Linux (Agent)</label>
+              <div class="hint" data-i18n="connectHint">APK/Web UI ini adalah tampilan chat. Engine + model berjalan di Termux (Android) atau terminal Linux. Jalankan script ini untuk install/menjalankan agent lokal.</div>
+              <textarea id="connectCmd" class="textarea" style="min-height:130px;font-family:ui-monospace,monospace;font-size:12px" readonly></textarea>
+              <div class="row">
+                <button class="btn" onclick="copyConnectCmd()" data-i18n="copyCmd">Copy command</button>
+                <button class="btn" onclick="openTermuxApp()" data-i18n="openTermux">Open Termux</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Profile quick modal (alias to personalization settings) -->
+<div class="modal-backdrop" id="profileModal">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-header"><h2 data-i18n="profile">Profile</h2><button class="btn small" onclick="closeModal('profileModal')" data-i18n="close">Close</button></div>
+    <div class="modal-body">
+      <div class="field"><label data-i18n="yourName">Your name</label><input id="qProfName" class="input"></div>
+      <div class="field"><label data-i18n="avatarUrl">Avatar URL</label><input id="qProfAvatar" class="input"></div>
+      <div class="row"><button class="btn primary" onclick="saveQuickProfile()" data-i18n="saveProfile">Save profile</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Skills / MCP Modal -->
+<div class="modal-backdrop" id="skillsModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 data-i18n="skillsMcp">Skills & MCP</h2>
+      <button class="btn small" onclick="closeModal('skillsModal')" data-i18n="close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="small-muted" data-i18n="skillsHint"></div>
+      <div id="skillsList" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div class="divider"></div>
+      <h3 style="font-size:14px" data-i18n="addSkill">Tambah / Install Skill</h3>
+      <div class="grid2">
+        <div class="field"><label data-i18n="skillName">Nama skill</label><input id="newSkillName" class="input" placeholder="webdev"></div>
+        <div class="field"><label data-i18n="skillType">Tipe</label>
+          <select id="newSkillType" class="input"><option value="prompt">prompt</option><option value="builtin">builtin</option></select>
+        </div>
+      </div>
+      <div class="field"><label data-i18n="description">Deskripsi</label><input id="newSkillDesc" class="input"></div>
+      <div class="field"><label data-i18n="skillPrompt">Prompt / Instruksi</label><textarea id="newSkillPrompt" class="textarea"></textarea></div>
+      <div class="row"><button class="btn primary" onclick="installSkill()" data-i18n="installSkill">Install / Save skill</button></div>
+      <div class="divider"></div>
+      <h3 style="font-size:14px">MCP Config</h3>
+      <div class="field"><label>mcp.json</label><textarea id="mcpJson" class="textarea" style="min-height:160px;font-family:ui-monospace,monospace"></textarea>
+      <div class="hint" data-i18n="mcpHint"></div></div>
+      <div class="row"><button class="btn" onclick="saveMcp()" data-i18n="save">Save</button></div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Browser / Web Search Modal -->
+<div class="modal-backdrop" id="browserModal">
+  <div class="modal" style="max-width:780px">
+    <div class="modal-header">
+      <h2>🌐 <span data-i18n="browserTitle">Browser / Web Search</span></h2>
+      <button class="btn small" onclick="closeModal('browserModal')" data-i18n="close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="small-muted" data-i18n="browserHint"></div>
+      <div class="row">
+        <input id="browserUrl" class="input" placeholder="https://... atau kata kunci pencarian" onkeydown="if(event.key==='Enter')runBrowserSearch()">
+        <button class="btn primary" onclick="runBrowserSearch()" style="flex:0 0 auto" data-i18n="browserGo">Cari / Buka</button>
+      </div>
+      <div id="browserOut" class="small-muted"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="installModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header"><strong>📲 Pasang pintasan di HP</strong><button class="icon-btn" onclick="closeModal('installModal')">✕</button></div>
+    <div class="modal-body" style="font-size:13px;line-height:1.7">
+      <p style="margin-bottom:10px">Buka halaman ini di <strong>Chrome Android</strong>, lalu:</p>
+      <ol style="padding-left:20px;margin-bottom:12px">
+        <li>Tekan menu <strong>⋮</strong> (kanan atas Chrome).</li>
+        <li>Pilih <strong>"Tambahkan ke Layar Utama"</strong> / <strong>"Install app"</strong>.</li>
+        <li>Konfirmasi <strong>Tambah</strong> → ikon <strong>Local AI</strong> akan muncul di home screen &amp; bisa dibuka langsung seperti aplikasi.</li>
+      </ol>
+      <p class="small-muted" style="margin-bottom:14px">Server harus tetap aktif di HP (autostart Termux:Boot sudah disiapkan). Kalau diakses dari IP WiFi, pintasan tetap bekerja selama HP &amp; server menyala.</p>
+      <button class="btn primary block" id="installTriggerBtn" style="display:none" onclick="triggerInstall()">Pasang Sekarang</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = {
+  chats: '/api/chats',
+  settings: '/api/settings',
+  profile: '/api/profile',
+  skills: '/api/skills',
+  skillsInstall: '/api/skills/install',
+  mcp: '/api/mcp',
+  health: '/api/health',
+  terminal: '/api/terminal',
+  ollama: (location.port === '3333' || location.port === '') ? '/ollama' : 'http://127.0.0.1:11434'
+};
+
+const I18N = {
+  id: {
+    brandTitle:'Local AI', brandSub:'uncensored • termux • local',
+    newChat:'New chat', searchChats:'Cari chat...', settings:'Settings', skillsMcp:'Skills / MCP',
+    export:'Export', agent:'Agent', skills:'Skills', clear:'Clear', close:'Tutup',
+    promptPlaceholder:'Ketik pesan... (/ untuk command, @ untuk skill)',
+    hello:'Halo', helloRest:'How can I help you today?',
+    emptySub:'AI lokal berjalan di perangkatmu. Model uncensored tetap dipakai. Ubah warna, tampilan Liquid Glass, bahasa, agent/chat, dan skill lewat Settings.',
+    composerNote:'Enter kirim • Shift+Enter baris baru',
+    s1t:'Buat script otomatisasi', s1s:'Coding & workflow Termux',
+    s2t:'Jelaskan project ini', s2s:'Pahami struktur local AI',
+    s3t:'Jalankan perintah Termux', s3s:'Contoh agent terminal lokal',
+    s4t:'Buat system prompt', s4s:'Custom persona & perilaku',
+    engOffline:'Engine belum terdeteksi. Jalankan `bash ~/uncensored-ai/Android/start-web.sh`.',
+    engOnline:'engine online', engDown:'engine offline',
+    noChats:'Belum ada chat.',
+    tabGeneral:'Umum', tabAppearance:'Tampilan', tabLanguage:'Bahasa', tabModels:'Katalog Model',
+    tabPersonalization:'Profil', tabAgent:'Agent & Terminal', tabModel:'Model & Context',
+    systemPrompt:'System Prompt (Global)',
+    systemPlaceholder:'Tulis instruksi global untuk AI...',
+    systemHint:'Dipakai untuk semua chat baru. Model uncensored tetap mengikuti file GGUF lokal.',
+    temperature:'Temperature', streaming:'Streaming', enabled:'Aktif', disabled:'Nonaktif',
+    colorLabel:'Warna / Color', colorNavySub:'Biru gelap', colorDarkSub:'Abu gelap', colorBlackSub:'Hitam pekat',
+    colorWhiteSub:'Putih bersih', colorVioletSub:'Ungu neon', colorRoseSub:'Merah muda',
+    colorHint:'Warna bebas dipilih, terpisah dari tampilan (Liquid Glass tetap bisa dipakai di warna apa pun).',
+    customColor:'Warna Custom / Bebas', bgColor:'Background', accentColor:'Accent', textColor:'Teks',
+    styleLabel:'Tampilan / Display Style', styleLiquidSub:'Kaca transparan + aurora', styleFrostSub:'Kaca buram lembut',
+    styleGradientSub:'Gradasi tanpa blur', styleSolidSub:'Bersih & cepat',
+    styleHint:'Pilih efek tampilan bebas: Liquid Glass, Frosted, Gradient, atau Solid — digabung dengan warna mana pun.',
+    language:'Language / Bahasa', langHint:'Seluruh menu UI ikut berubah. Percakapan dengan model tetap bisa dalam bahasa apa pun.',
+    yourName:'Nama kamu', assistantName:'Nama assistant', avatarUrl:'Avatar URL',
+    assistantAvatarUrl:'Assistant Avatar URL', bio:'Bio / catatan',
+    saveProfile:'Simpan profil', profile:'Profil',
+    defaultMode:'Mode default', chatOnly:'Chat biasa', agentMode:'Agent mode',
+    terminalAccess:'Akses Terminal',
+    agentHint:'Gunakan /term ls -la untuk menjalankan command Termux. Bisa dimatikan kapan saja.',
+    model:'Model', modelHint:'Model GGUF lokal yang sudah terpasang. Tidak mengubah model uncensored.',
+    contextMode:'Mode Context', ctxUnlimited:'Unlimited (tanpa batas UI)',
+    ctxLimited:'Limited', maxTokens:'Max output tokens (limited)',
+    ctxHint:'Batas nyata context tetap bergantung pada RAM dan context size llama-server.',
+    modelCatalog:'Katalog Model (Uncensored + Normal)', modelCatalogHint:'Pilih model, salin perintah wget/curl, lalu jalankan di Termux/Linux. Setelah download selesai, restart server dan pilih model.',
+    connectTermux:'Hubungkan ke Termux / Linux (Agent)', connectHint:'APK/Web UI ini tampilan chat. Engine + model jalan di Termux (Android) atau terminal Linux. Jalankan script ini untuk install/menjalankan agent lokal.',
+    copyCmd:'Copy command', openTermux:'Buka Termux', copied:'Disalin', download:'Download', recommended:'Disarankan', installed:'Terpasang', size:'Ukuran', ram:'RAM',
+    save:'Simpan', reset:'Reset', saved:'Tersimpan',
+    skillsHint:'Gunakan /namaskill atau @namaskill. Skill prompt menyuntik instruksi; /term menjalankan command Termux.',
+    addSkill:'Tambah / Install Skill', skillName:'Nama skill', skillType:'Tipe',
+    description:'Deskripsi', skillPrompt:'Prompt / Instruksi', installSkill:'Install / Save skill',
+    mcpHint:'Simpan konfigurasi MCP/server eksternal di sini. Eksekusi tool MCP eksternal membutuhkan server yang aktif.',
+    copy:'Copy', regenerate:'Regenerate', terminalCmd:'Terminal command', output:'Output',
+    msgAgentOn:'Agent mode ON (/term aktif)', msgAgentOff:'Agent mode OFF',
+    browserTool:'Browser', browserTitle:'Browser / Web Search', browserGo:'Cari / Buka',
+    browserHint:'Cari info atau buka URL lewat koneksi Termux. Klik Tanya AI untuk memasukkan hasil ke chat.',
+    thinking:'Berpikir...', runningCmd:'Menjalankan command...', writing:'Menulis jawaban...', creatingCode:'Membuat script...', searching:'Mencari di web...',
+    stageThink:'Menganalisis permintaan', stageRun:'Menjalankan tool / command', stageWrite:'Menulis jawaban', stageCode:'Membuat script', stageDone:'Selesai', askAI:'Tanya AI', insertChat:'Masukkan ke chat', noResults:'Tidak ada hasil / koneksi gagal.'
+  },
+  en: {
+    brandTitle:'Local AI', brandSub:'uncensored • termux • local',
+    newChat:'New chat', searchChats:'Search chats...', settings:'Settings', skillsMcp:'Skills / MCP',
+    export:'Export', agent:'Agent', skills:'Skills', clear:'Clear', close:'Close',
+    promptPlaceholder:'Message Local AI... (/ for commands, @ for skills)',
+    hello:'Hello', helloRest:'How can I help you today?',
+    emptySub:'Local AI runs on your device. Your uncensored model stays untouched. Change color, Liquid Glass style, language, agent/chat mode, and skills in Settings.',
+    composerNote:'Enter to send • Shift+Enter for new line',
+    s1t:'Create an automation script', s1s:'Coding & Termux workflow',
+    s2t:'Explain this project', s2s:'Understand the local AI setup',
+    s3t:'Run a Termux command', s3s:'Local terminal agent example',
+    s4t:'Write a system prompt', s4s:'Custom persona & behavior',
+    engOffline:'Engine not detected. Run `bash ~/uncensored-ai/Android/start-web.sh`.',
+    engOnline:'engine online', engDown:'engine offline',
+    noChats:'No chats yet.',
+    tabGeneral:'General', tabAppearance:'Appearance', tabLanguage:'Language', tabModels:'Model Catalog',
+    tabPersonalization:'Personalization', tabAgent:'Agent & Terminal', tabModel:'Model & Context',
+    systemPrompt:'System Prompt (Global)',
+    systemPlaceholder:'Write global instructions for the AI...',
+    systemHint:'Used for new chats. Your uncensored GGUF model stays unchanged.',
+    temperature:'Temperature', streaming:'Streaming', enabled:'Enabled', disabled:'Disabled',
+    colorLabel:'Color', colorNavySub:'Deep blue', colorDarkSub:'Charcoal', colorBlackSub:'Pure black',
+    colorWhiteSub:'Clean white', colorVioletSub:'Neon violet', colorRoseSub:'Soft rose',
+    colorHint:'Pick any color independently from display style (Liquid Glass works with every color).',
+    customColor:'Custom / Free Color', bgColor:'Background', accentColor:'Accent', textColor:'Text',
+    styleLabel:'Display Style', styleLiquidSub:'Translucent glass + aurora', styleFrostSub:'Soft frosted glass',
+    styleGradientSub:'Gradient, no blur', styleSolidSub:'Clean & fast',
+    styleHint:'Choose display style freely: Liquid Glass, Frosted, Gradient, or Solid — combines with any color.',
+    language:'Language / Bahasa', langHint:'The whole UI switches language. Chat with the model works in any language.',
+    yourName:'Your name', assistantName:'Assistant name', avatarUrl:'Avatar URL',
+    assistantAvatarUrl:'Assistant Avatar URL', bio:'Bio / note',
+    saveProfile:'Save profile', profile:'Profile',
+    defaultMode:'Default mode', chatOnly:'Chat only', agentMode:'Agent mode',
+    terminalAccess:'Terminal access',
+    agentHint:'Use /term ls -la to run a Termux command. Can be disabled anytime.',
+    model:'Model', modelHint:'Local GGUF model you installed. Uncensored model is not modified.',
+    contextMode:'Context mode', ctxUnlimited:'Unlimited (no UI cap)',
+    ctxLimited:'Limited', maxTokens:'Max output tokens (limited)',
+    ctxHint:'Actual context still depends on RAM and llama-server context size.',
+    modelCatalog:'Model Catalog (Uncensored + Normal)', modelCatalogHint:'Pick a model, copy the wget/curl command, then run it in Termux/Linux. After download, restart server and select the model.',
+    connectTermux:'Connect to Termux / Linux (Agent)', connectHint:'This APK/Web UI is the chat interface. Engine + model run in Termux (Android) or Linux terminal. Run this script to install/run the local agent.',
+    copyCmd:'Copy command', openTermux:'Open Termux', copied:'Copied', download:'Download', recommended:'Recommended', installed:'Installed', size:'Size', ram:'RAM',
+    save:'Save', reset:'Reset', saved:'Saved',
+    skillsHint:'Use /skillname or @skillname. Prompt skills inject instructions; /term runs Termux commands.',
+    addSkill:'Add / Install Skill', skillName:'Skill name', skillType:'Type',
+    description:'Description', skillPrompt:'Prompt / Instructions', installSkill:'Install / Save skill',
+    mcpHint:'Store external MCP/server config here. Running external MCP tools requires an active server.',
+    copy:'Copy', regenerate:'Regenerate', terminalCmd:'Terminal command', output:'Output',
+    msgAgentOn:'Agent mode ON (/term enabled)', msgAgentOff:'Agent mode OFF',
+    browserTool:'Browser', browserTitle:'Browser / Web Search', browserGo:'Search / Open',
+    browserHint:'Search info or open a URL via Termux connection. Click Ask AI to send results to chat.',
+    thinking:'Thinking...', runningCmd:'Running command...', writing:'Writing response...', creatingCode:'Creating script...', searching:'Searching web...',
+    stageThink:'Analyzing request', stageRun:'Running tool / command', stageWrite:'Writing response', stageCode:'Creating script', stageDone:'Done', askAI:'Ask AI', insertChat:'Insert to chat', noResults:'No results / connection failed.'
+  }
+};
+
+let allChats=[], activeChatId=null, models=[], skills=[], mcpConfig={servers:[]};
+let settings={ systemPrompt:'', temperature:0.7, maxTokens:0, contextMode:'unlimited', agentMode:false, terminalEnabled:true, stream:true, theme:'liquid', lang:'id', model:'' };
+let profile={ name:'User', assistantName:'Local AI', avatar:'', assistantAvatar:'/logo.svg', bio:'Local uncensored AI on Termux' };
+let isGenerating=false, abortCtrl=null, slashIndex=0, filteredSkills=[];
+let attached={imageB64:null,imageMime:null,fileName:null,fileText:null};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function t(k){return (I18N[settings.lang||'id']||I18N.id)[k] ?? (I18N.en[k]||k)}
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window._toastT);window._toastT=setTimeout(()=>el.classList.remove('show'),2200)}
+function activeChat(){return allChats.find(c=>c.id===activeChatId)||null}
+async function jget(u){const r=await fetch(u);if(!r.ok)throw new Error(await r.text());return r.json()}
+async function jpost(u,b,m='POST'){const r=await fetch(u,{method:m,headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error(await r.text());return r.json()}
+
+function applyLanguage(lang){
+  settings.lang = lang==='en'?'en':'id';
+  document.documentElement.lang = settings.lang==='id'?'id':'en';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh)});
+  document.getElementById('emptySub').textContent=t('emptySub');
+  document.getElementById('composerNote').textContent=t('composerNote');
+  document.getElementById('suggestions').innerHTML = [
+    {t:t('s1t'),s:t('s1s'),p:'Bantu saya buat script Python untuk otomatisasi file di Termux.'},
+    {t:t('s2t'),s:t('s2s'),p:'Jelaskan isi folder uncensored-ai dan cara kerjanya secara singkat.'},
+    {t:t('s3t'),s:t('s3s'),p:'/term ls -la ~/uncensored-ai/Shared'},
+    {t:t('s4t'),s:t('s4s'),p:'Tulis prompt system yang bagus untuk AI coding assistant lokal tanpa sensor.'}
+  ].map(x=>`<div class="sugg" onclick="useSuggestion(${JSON.stringify(x.p)})"><div class="s-title">${esc(x.t)}</div><div class="s-sub">${esc(x.s)}</div></div>`).join('');
+  applyProfile();
+  updateTopModel();
+  if(document.getElementById('setLang')) document.getElementById('setLang').value=settings.lang;
+}
+const COLOR_PRESETS={
+  navy:{bg:'#06101f',surface:'#12223c',accent:'#7ae7d6',accent2:'#38bdf8',text:'#f7fbff'},
+  dark:{bg:'#1c1e24',surface:'#2e313a',accent:'#10a37f',accent2:'#38bdf8',text:'#eceef4'},
+  black:{bg:'#000000',surface:'#121212',accent:'#10a37f',accent2:'#38bdf8',text:'#f5f5f5'},
+  white:{bg:'#f8f9fc',surface:'#ffffff',accent:'#10a37f',accent2:'#2563eb',text:'#1c2028'},
+  violet:{bg:'#130d26',surface:'#2a1e4a',accent:'#c4b5fd',accent2:'#f472b6',text:'#f5f0ff'},
+  rose:{bg:'#220c18',surface:'#40192c',accent:'#fb7185',accent2:'#fbbf24',text:'#fff0f6'}
+};
+const STYLE_LIST=['liquid','frost','gradient','solid'];
+function hex2rgb(h){const v=String(h||'#000000').replace('#','');const n=parseInt(v.length===3?v.split('').map(x=>x+x).join(''):v,16)||0;return [(n>>16)&255,(n>>8)&255,n&255]}
+function rgb2hex(a){return '#'+a.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,'0')).join('')}
+function lum(rgb){return (0.299*rgb[0]+0.587*rgb[1]+0.114*rgb[2])/255}
+function mix(a,b,t){return a.map((v,i)=>v+(b[i]-v)*t)}
+function applyCustomVars(){
+  const bg=hex2rgb(settings.customBg||'#06101f'),acc=hex2rgb(settings.customAccent||'#7ae7d6'),txt=hex2rgb(settings.customText||'#f7fbff');
+  const dark=lum(bg)<0.5;
+  const surf=mix(bg,dark?[255,255,255]:[0,0,0],dark?0.09:0.05);
+  const border=dark?[255,255,255]:[20,24,32];
+  const acc2=mix(acc,dark?[255,255,255]:[0,0,0],0.25);
+  const muted=mix(txt,bg,0.32);
+  const b=document.body.style;
+  b.setProperty('--bg-rgb',bg.join(','));
+  b.setProperty('--surface-rgb',surf.map(Math.round).join(','));
+  b.setProperty('--border-rgb',border.join(','));
+  b.setProperty('--text-rgb',txt.join(','));
+  b.setProperty('--muted-rgb',muted.map(Math.round).join(','));
+  b.setProperty('--accent-rgb',acc.join(','));
+  b.setProperty('--accent2-rgb',acc2.map(Math.round).join(','));
+  b.setProperty('--on-accent',lum(acc)>0.6?'#07141c':'#ffffff');
+  b.setProperty('--sheen-a',dark?'0.22':'0.06');
+}
+function applyTheme(){
+  // migrate old settings.theme -> independent color + style
+  const old=settings.theme;
+  if(!settings.color){
+    settings.color=(old==='black'||old==='white')?old:'navy';
+  }
+  if(!settings.style){
+    settings.style=(old==='black'||old==='white'||old==='chatgpt')?'solid':'liquid';
+  }
+  let color=settings.color,style=settings.style;
+  if(!COLOR_PRESETS[color]&&color!=='custom')color='navy';
+  if(!STYLE_LIST.includes(style))style='liquid';
+  document.body.dataset.color=color;
+  document.body.dataset.style=style;
+  document.body.style.cssText='';
+  if(color==='custom')applyCustomVars();
+  document.querySelectorAll('#colorCards .theme-card').forEach(c=>c.classList.toggle('active',c.dataset.color===color));
+  document.querySelectorAll('#styleCards .theme-card').forEach(c=>c.classList.toggle('active',c.dataset.style===style));
+  const isLight=color==='white'||(color==='custom'&&lum(hex2rgb(settings.customText))<0.5);
+  const hl=document.getElementById('hljsTheme');
+  if(hl)hl.href=isLight?'https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github.min.css':'https://cdn.jsdelivr.net/npm/highlight.js@11/styles/github-dark.min.css';
+  const existing=document.getElementById('copyCodeStyle');if(existing)existing.remove();
+  const st=document.createElement('style');st.id='copyCodeStyle';
+  st.textContent='.copy-code{position:absolute;top:8px;right:8px;background:var(--bg3);border:1px solid var(--line2);color:var(--text);font-size:11px;padding:4px 8px;border-radius:7px}.copy-code:hover{background:var(--bg4)}';
+  document.head.appendChild(st);
+}
+function selectColor(c){settings.color=c;applyTheme();persistSettings();toast(t('saved'))}
+function selectStyle(v){settings.style=v;applyTheme();persistSettings();toast(t('saved'))}
+function setCustomColors(){
+  const bg=document.getElementById('setBgColor').value,acc=document.getElementById('setAccentColor').value,txt=document.getElementById('setTextColor').value;
+  const def=COLOR_PRESETS[settings.color]||COLOR_PRESETS.navy;
+  settings.customBg=bg;settings.customAccent=acc;settings.customText=txt;
+  settings.color='custom';applyTheme();persistSettings();
+}
+function updateTopModel(){
+  const name=settings.model||(models[0]||'local-llama-model');
+  document.getElementById('topModel').textContent=name;
+  const ctx=settings.contextMode==='unlimited' ? (settings.lang==='id'?'unlimited':'unlimited') : 'limited';
+  const md=settings.agentMode?'agent':'chat';
+  document.getElementById('topModelSub').textContent=`${ctx} • ${md} • local`;
+}
+function setEngineStatus(ok,text){
+  const dot=document.getElementById('engineDot'), tx=document.getElementById('engineText'), b=document.getElementById('engineBanner');
+  dot.className='status-dot '+(ok?'ok':'bad'); tx.textContent=text;
+  if(!ok){b.classList.add('show');b.textContent=t('engOffline')}else b.classList.remove('show');
+}
+async function loadAll(){
+  try{allChats=await jget(API.chats)}catch{allChats=[]}
+  try{settings={...settings,...await jget(API.settings)}}catch{}
+  try{profile={...profile,...await jget(API.profile)}}catch{}
+  try{skills=await jget(API.skills)}catch{skills=[]}
+  try{mcpConfig=await jget(API.mcp)}catch{mcpConfig={servers:[]}}
+  applyLanguage(settings.lang||'id'); applyTheme(); applySettingsToUI(); renderChatList();
+  await refreshModels(); await refreshHealth();
+  if(allChats.length) openChat(allChats[0].id); else renderThread();
+}
+async function refreshHealth(){
+  try{const h=await jget(API.health);setEngineStatus(!!h.engine,h.engine?t('engOnline'):t('engDown'))}
+  catch{setEngineStatus(false,t('engDown'))}
+}
+async function refreshModels(){
+  try{const r=await fetch(API.ollama+'/api/tags'),d=await r.json();models=(d.models||[]).map(m=>m.name||m.model).filter(Boolean)}
+  catch{}
+  if(!models.length)models=['local-llama-model'];
+  const sel=document.getElementById('setModel'),cur=settings.model||models[0];
+  sel.innerHTML=models.map(m=>`<option value="${esc(m)}" ${m===cur?'selected':''}>${esc(m)}</option>`).join('');
+  settings.model=sel.value||models[0]; updateTopModel();
+}
+function applyProfile(){
+  document.getElementById('sideName').textContent=profile.name||'User';
+  document.getElementById('sideDesc').textContent=profile.bio||'Local profile';
+  const av=document.getElementById('sideAvatar');av.innerHTML='';
+  if(profile.avatar){const im=new Image();im.src=profile.avatar;av.appendChild(im)}
+  else av.textContent=(profile.name||'U').trim().charAt(0).toUpperCase()||'U';
+  const first=(profile.name||'').trim().split(' ')[0];
+  document.getElementById('helloTitle').textContent=`${t('hello')}${first?', '+esc(first):''} 👋`;
+}
+function applySettingsToUI(){
+  document.getElementById('setTemp').value=settings.temperature??0.7;
+  document.getElementById('tempVal').textContent=settings.temperature??0.7;
+  document.getElementById('setSystem').value=settings.systemPrompt||'';
+  document.getElementById('setContextMode').value=settings.contextMode||'unlimited';
+  document.getElementById('setMaxTokens').value=settings.maxTokens||0;
+  document.getElementById('setAgentMode').value=String(!!settings.agentMode);
+  document.getElementById('setTerminal').value=String(!!settings.terminalEnabled);
+  document.getElementById('setStream').value=String(settings.stream!==false);
+  document.getElementById('setLang').value=settings.lang||'id';
+  document.getElementById('profName').value=profile.name||'';
+  document.getElementById('profAssistant').value=profile.assistantName||'';
+  document.getElementById('profAvatar').value=profile.avatar||'';
+  document.getElementById('profAssistantAvatar').value=profile.assistantAvatar||'';
+  document.getElementById('profBio').value=profile.bio||'';
+  const cur=settings.color||'navy',preset=COLOR_PRESETS[cur]||COLOR_PRESETS.navy;
+  document.getElementById('setBgColor').value=settings.customBg||preset.bg;
+  document.getElementById('setAccentColor').value=settings.customAccent||preset.accent;
+  document.getElementById('setTextColor').value=settings.customText||preset.text;
+  document.getElementById('agentBtn').classList.toggle('active',!!settings.agentMode);
+  applyTheme(); updateTopModel();
+}
+async function saveChats(){try{await jpost(API.chats,allChats)}catch(e){console.warn(e)}}
+async function persistSettings(){try{await jpost(API.settings,settings)}catch{toast('Error saving settings')}}
+function renderChatList(){
+  const q=(document.getElementById('chatSearch').value||'').toLowerCase().trim();
+  const items=allChats.filter(c=>!q||(c.title||'').toLowerCase().includes(q)||(c.messages||[]).some(m=>(m.content||'').toLowerCase().includes(q)));
+  const list=document.getElementById('chatList');
+  if(!items.length){list.innerHTML=`<div style="padding:14px 10px;color:var(--muted2);font-size:12px">${t('noChats')}</div>`;return}
+  list.innerHTML=`<div class="group-label">${settings.lang==='id'?'Terbaru':'Recent'}</div>`+items.map(c=>`
+    <div class="chat-item ${c.id===activeChatId?'active':''}" onclick="openChat('${c.id}')">
+      <div class="name">${esc(c.title||'New chat')}</div>
+      <button class="del" title="Delete" onclick="deleteChat(event,'${c.id}')">✕</button>
+    </div>`).join('');
+}
+function newChat(){
+  const chat={id:uid(),title:'New chat',model:settings.model||models[0]||'local-llama-model',systemPrompt:settings.systemPrompt||'',messages:[],createdAt:Date.now(),updatedAt:Date.now()};
+  allChats.unshift(chat);activeChatId=chat.id;saveChats();renderChatList();renderThread();closeSidebar();
+  setTimeout(()=>document.getElementById('prompt').focus(),50);
+}
+function openChat(id){activeChatId=id;const c=activeChat();if(c&&c.model){settings.model=c.model;updateTopModel()}renderChatList();renderThread();closeSidebar()}
+function deleteChat(ev,id){ev.stopPropagation();allChats=allChats.filter(c=>c.id!==id);if(activeChatId===id)activeChatId=allChats[0]?.id||null;saveChats();renderChatList();renderThread()}
+function clearChatMessages(){const c=activeChat();if(!c||!c.messages.length)return;if(!confirm(settings.lang==='id'?'Hapus semua pesan di chat ini?':'Clear all messages in this chat?'))return;c.messages=[];saveChats();renderThread()}
+
+function renderThread(){
+  const thread=document.getElementById('thread'),empty=document.getElementById('emptyState'),c=activeChat();
+  if(!c||!c.messages.length){thread.innerHTML='';empty.style.display='block';return}
+  empty.style.display='none';
+  thread.innerHTML=c.messages.map((m,i)=>messageHtml(m,i)).join('');
+  enhanceCodeBlocks(thread); scrollBottom(true);
+}
+function appendMessage(m,animate=true){
+  const c=activeChat();if(!c)return;
+  const thread=document.getElementById('thread'),empty=document.getElementById('emptyState');
+  empty.style.display='none';
+  const idx=c.messages.indexOf(m);
+  const wrap=document.createElement('div');wrap.innerHTML=messageHtml(m,idx<0?c.messages.length:idx);
+  const node=wrap.firstElementChild;
+  if(animate&&node)node.classList.add('msg-new');
+  if(node)thread.appendChild(node);
+  enhanceCodeBlocks(node);scrollBottom(true);
+  return node;
+}
+function replaceMessageNode(idx,m,animate=false){
+  const thread=document.getElementById('thread'),nodes=thread.children;
+  const wrapper=document.createElement('div');wrapper.innerHTML=messageHtml(m,idx);
+  const node=wrapper.firstElementChild;
+  if(!node)return;
+  if(animate)node.classList.add('msg-new');
+  if(nodes[idx])thread.replaceChild(node,nodes[idx]);else thread.appendChild(node);
+  enhanceCodeBlocks(node);scrollBottom();
+  return node;
+}
+function avatarHtml(role){
+  if(role==='user'){
+    if(profile.avatar)return `<div class="msg-avatar"><img src="${esc(profile.avatar)}" alt=""></div>`;
+    return `<div class="msg-avatar">${esc((profile.name||'U').trim().charAt(0).toUpperCase()||'U')}</div>`;
+  }
+  return `<div class="msg-avatar"><img src="${esc(profile.assistantAvatar||'/logo.svg')}" alt="AI"></div>`;
+}
+function activityHtml(m){
+  if(m.pending && m.uiStage==='thinking'){
+    return `<div class="activity-card"><div class="activity-head"><span class="spin"></span><span class="shimmer-text">${t('thinking')}</span></div>
+      <div class="stage-row"><span class="pulse"></span>${t('stageThink')}</div></div>`;
+  }
+  if(m.pending && m.uiStage==='terminal'){
+    return `<div class="activity-card"><div class="activity-head"><span class="spin"></span><span class="shimmer-text">${t('runningCmd')}</span></div>
+      <div class="stage-row"><span class="pulse"></span>${esc(m.command||'')}</div></div>`;
+  }
+  if(m.pending && m.uiStage==='browser'){
+    return `<div class="activity-card"><div class="activity-head"><span class="spin"></span><span class="shimmer-text">${t('searching')}</span></div>
+      <div class="stage-row"><span class="pulse"></span>${esc(m.query||m.url||'')}</div></div>`;
+  }
+  if(m.pending && (m.uiStage==='writing'||m.uiStage==='creatingCode')){
+    const label=m.uiStage==='creatingCode'?t('creatingCode'):t('writing');
+    return `<div class="activity-card"><div class="activity-head"><span class="pulse"></span>${label}</div></div>`;
+  }
+  return '';
+}
+function browserResultsHtml(m){
+  const results=(m.results||[]).slice(0,5);
+  if(m.type!=='browser')return '';
+  if(!results.length)return `<div class="browser-result"><div class="br-title">${t('noResults')}</div><div class="small-muted">${esc(m.error||'')}</div></div>`;
+  return `<div class="browser-result"><div class="br-title">🌐 ${esc(m.query||m.url||'Web')}</div>`+
+    results.map((r,idx)=>`<div style="margin-top:8px"><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title||r.url)}</a><div class="br-url">${esc(r.url)}</div><div style="margin-top:2px;color:var(--muted)">${esc(r.snippet||'')}</div></div>`).join('')+
+    `<div class="br-actions"><button class="btn small" onclick="askBrowserResult(${m._msgIndex??0})">${t('askAI')}</button></div></div>`;
+}
+function messageHtml(m,i){
+  const role=m.role==='user'?'user':'ai';
+  const name=role==='user'?(profile.name||'You'):(profile.assistantName||'Local AI');
+  let body='';
+  if(m.type==='terminal'){
+    if(m.pending){
+      body=activityHtml(m);
+    }else{
+      body=`<div class="content"><p><strong>${t('terminalCmd')}</strong></p><pre><code>${esc(m.command||'')}</code></pre><p><strong>${t('output')}</strong> (exit ${esc(String(m.exit_code??0))})</p><pre><code>${esc(m.content||'(no output)')}</code></pre></div>`;
+    }
+  }else if(m.type==='browser'){
+    body=browserResultsHtml({...m,_msgIndex:i});
+  }else if(role==='user'){
+    const img=m._imgB64?`<div style="margin-bottom:8px"><img src="data:${esc(m._imgMime||'image/png')};base64,${m._imgB64}" style="max-width:260px;max-height:260px;border-radius:12px;border:1px solid var(--line2)"></div>`:'';
+    const file=m._fileName?`<div class="small-muted" style="margin-bottom:6px">📎 ${esc(m._fileName)}</div>`:'';
+    body=`<div class="content">${img}${file}${mdSafe(m.displayContent||m.content||'')}</div>`;
+  }else{
+    body=activityHtml(m)+`<div class="content markdown-body" data-live="${m.pending?'1':'0'}">${mdSafe(m.content||'')}${m.pending?'<span class="typing-cursor"></span>':''}</div>`;
+  }
+  const actions=m.pending?'':`<div class="msg-actions"><button class="icon-btn" onclick="copyMsg(${i})">${t('copy')}</button>${role==='ai'?`<button class="icon-btn" onclick="regenLast()">${t('regenerate')}</button>`:''}</div>`;
+  return `<div class="msg ${role}">${avatarHtml(role)}<div class="msg-bubble"><div class="msg-role">${esc(name)}</div>${body}${actions}</div></div>`;
+}
+function mdSafe(text){const raw=String(text??'');try{marked.setOptions({breaks:true,gfm:true});return marked.parse(raw)}catch{return `<p>${esc(raw)}</p>`}}
+function enhanceCodeBlocks(scope=null){
+  const root=scope||document;
+  root.querySelectorAll('.content pre code').forEach(block=>{
+    const pre=block.parentElement;
+    if(!pre||pre.parentElement.classList.contains('code-wrap'))return;
+    try{hljs.highlightElement(block)}catch{}
+    const wrap=document.createElement('div');wrap.className='code-wrap';pre.parentNode.insertBefore(wrap,pre);wrap.appendChild(pre);
+    const btn=document.createElement('button');btn.className='copy-code';btn.textContent=t('copy');
+    btn.onclick=async()=>{try{await navigator.clipboard.writeText(block.textContent||'');btn.textContent='Copied!';setTimeout(()=>btn.textContent=t('copy'),1200)}catch{toast('Copy failed')}};
+    wrap.appendChild(btn);
+  });
+}
+function scrollBottom(force=false){const a=document.getElementById('chatArea');if(force||a.scrollHeight-a.scrollTop-a.clientHeight<220)a.scrollTop=a.scrollHeight}
+function autoGrow(){const ta=document.getElementById('prompt');ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,220)+'px'}
+function handleKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}if(e.key==='Escape')hideSlash()}
+function useSuggestion(v){const p=document.getElementById('prompt');p.value=v;autoGrow();p.focus();handlePromptInput()}
+function handlePromptInput(){
+  const v=document.getElementById('prompt').value;
+  const m=v.match(/(?:^|\s)([\/@]([a-zA-Z0-9_-]*))$/);
+  if(!m){hideSlash();return}
+  const q=(m[2]||'').toLowerCase();
+  filteredSkills=skills.filter(s=>(s.name||'').toLowerCase().includes(q)||(s.id||'').toLowerCase().includes(q)).slice(0,8);
+  const builtins=[{id:'term',name:'term',description:'Run Termux command'},
+    {id:'search',name:'search',description:'Search web (browser)'},
+    {id:'browse',name:'browse',description:'Open URL (browser)'},
+    {id:'clear',name:'clear',description:'Clear chat'},{id:'new',name:'new',description:'New chat'},
+    {id:'model',name:'model',description:'Open settings'}].filter(s=>s.name.includes(q)&&!filteredSkills.some(x=>x.name===s.name));
+  filteredSkills=[...builtins,...filteredSkills].slice(0,8);
+  if(!filteredSkills.length){hideSlash();return}
+  slashIndex=0;renderSlash();
+}
+function renderSlash(){
+  document.getElementById('slashMenu').innerHTML=filteredSkills.map((s,i)=>`
+    <div class="slash-item ${i===slashIndex?'active':''}" onmousedown="event.preventDefault();applySlash('${esc(s.name)}')">
+      <div class="slash-cmd">/${esc(s.name)}</div><div class="slash-desc">${esc(s.description||'Skill')}</div>
+    </div>`).join('');
+  document.getElementById('slashMenu').classList.add('show');
+}
+function hideSlash(){document.getElementById('slashMenu').classList.remove('show')}
+function applySlash(name){
+  const p=document.getElementById('prompt');
+  p.value=p.value.replace(/(?:^|\s)([\/@]([a-zA-Z0-9_-]*))$/,m=>m.startsWith(' ')?' /'+name+' ':'/'+name+' ');
+  p.focus();hideSlash();autoGrow();
+}
+function parseSlashCommand(text){
+  const s=text.trim();
+  if(s.startsWith('/term '))return{type:'terminal',command:s.slice(6).trim()};
+  if(s==='/term')return{type:'terminal',command:''};
+  if(s==='/clear')return{type:'builtin',name:'clear'};
+  if(s==='/new')return{type:'builtin',name:'new'};
+  if(s==='/model')return{type:'builtin',name:'model'};
+  if(s.startsWith('/search ')||s.startsWith('/web '))return{type:'browser',query:s.replace(/^\/(search|web)\s+/,'').trim(),url:''};
+  if(s.startsWith('/browse '))return{type:'browser',query:'',url:s.slice(8).trim()};
+  const m=s.match(/^\/([a-zA-Z0-9_-]+)\s*([\s\S]*)$/);
+  if(m){const sk=skills.find(x=>x.name===m[1]||x.id===m[1]);if(sk)return{type:'skill',skill:sk,arg:m[2]||''}}
+  const m2=s.match(/^@([a-zA-Z0-9_-]+)\s*([\s\S]*)$/);
+  if(m2){const sk=skills.find(x=>x.name===m2[1]||x.id===m2[1]);if(sk)return{type:'skill',skill:sk,arg:m2[2]||''}}
+  return null;
+}
+
+function setGenerating(v){
+  isGenerating=v;const b=document.getElementById('sendBtn');
+  if(v){b.classList.add('stop');b.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';b.title='Stop';b.onclick=stopGenerating}
+  else{b.classList.remove('stop');b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 11L12 6L17 11M12 18V7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';b.title='Send';b.onclick=sendMessage}
+}
+function stopGenerating(){if(abortCtrl)abortCtrl.abort()}
+function buildUserMessage(text){
+  const msg={role:'user',content:text,displayContent:text};
+  if(attached.imageB64){msg.images=[attached.imageB64];msg._imgB64=attached.imageB64;msg._imgMime=attached.imageMime}
+  if(attached.fileText){
+    const name=attached.fileName||'file',snip=attached.fileText.length>20000?attached.fileText.slice(0,20000)+'\n\n[truncated]':attached.fileText;
+    msg.content=`Attached file: ${name}\n\n${snip}\n\n---\nUser request:\n${text}`;msg.displayContent=text;msg._fileName=name;
+  }
+  return msg;
+}
+function clearAttachment(){attached={imageB64:null,imageMime:null,fileName:null,fileText:null};renderAttachments();document.getElementById('fileInput').value=''}
+function renderAttachments(){
+  const chips=[];
+  if(attached.imageB64)chips.push(`<span class="chip">🖼 Image <button onclick="attached.imageB64=null;attached.imageMime=null;renderAttachments()">×</button></span>`);
+  if(attached.fileName)chips.push(`<span class="chip">📎 ${esc(attached.fileName)} <button onclick="attached.fileText=null;attached.fileName=null;renderAttachments()">×</button></span>`);
+  document.getElementById('attachRow').innerHTML=chips.join('');
+}
+function pickFile(){document.getElementById('fileInput').click()}
+async function handleFile(e){
+  const f=e.target.files[0];if(!f)return;
+  if(f.type.startsWith('image/')){const b64=await fileToB64(f);attached.imageB64=b64.split(',')[1];attached.imageMime=f.type||'image/png';renderAttachments();return}
+  if(f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')){await handlePdf(f);return}
+  attached.fileName=f.name;attached.fileText=await f.text();renderAttachments();
+}
+function fileToB64(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}
+async function ensurePdfJs(){
+  if(window.pdfjsLib)return true;
+  try{await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';return true}catch{return false}
+}
+async function handlePdf(file){
+  if(!await ensurePdfJs()){toast('PDF parser failed');return}
+  try{
+    const pdf=await window.pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+    let text='';for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i),c=await pg.getTextContent();text+=`--- Page ${i} ---\n`+c.items.map(x=>x.str).join(' ')+'\n\n'}
+    attached.fileName=file.name;attached.fileText=text.trim();renderAttachments();toast(`PDF ${pdf.numPages} pages`);
+  }catch(e){toast('PDF error: '+e.message)}
+}
+async function sendMessage(){
+  if(isGenerating)return stopGenerating();
+  const input=document.getElementById('prompt'),text=input.value.trim();
+  if(!text&&!attached.imageB64&&!attached.fileText)return;
+  if(!activeChatId)newChat();const chat=activeChat();if(!chat)return;
+  const cmd=parseSlashCommand(text);
+  if(cmd){
+    input.value='';autoGrow();hideSlash();
+    if(cmd.type==='builtin'){
+      if(cmd.name==='clear')return clearChatMessages();
+      if(cmd.name==='new')return newChat();
+      if(cmd.name==='model')return openSettings('model');
+    }
+    if(cmd.type==='terminal'){
+      if(!cmd.command){toast('Contoh: /term ls -la');return}
+      return runTerminalCommand(cmd.command,text);
+    }
+    if(cmd.type==='skill')return runSkill(cmd.skill,cmd.arg||'',text);
+    if(cmd.type==='browser')return runBrowserCommand(cmd.query,cmd.url,text);
+  }
+  const userMsg=buildUserMessage(text);
+  chat.messages.push(userMsg);appendMessage(userMsg);chat.updatedAt=Date.now();
+  if(chat.title==='New chat')chat.title=(text||attached.fileName||'New chat').slice(0,50)+((text||'').length>50?'…':'');
+  chat.model=settings.model||chat.model;
+  input.value='';autoGrow();clearAttachment();hideSlash();
+  renderChatList();await saveChats();
+  await generateAssistantReply(chat);
+}
+async function runTerminalCommand(command,displayText){
+  const chat=activeChat();if(!chat)return;
+  if(settings.terminalEnabled===false){toast('Terminal access disabled in Settings');return}
+  const um={role:'user',content:displayText,displayContent:displayText};chat.messages.push(um);appendMessage(um);
+  const status={role:'assistant',type:'terminal',command,content:'',pending:true,uiStage:'terminal'};
+  chat.messages.push(status);appendMessage(status);chat.updatedAt=Date.now();await saveChats();
+  const started=Date.now();
+  try{
+    const r=await jpost(API.terminal,{command,cwd:'/data/data/com.termux/files/home'});
+    status.content=r.output||'';status.exit_code=r.exit_code;status.ok=r.ok;
+  }catch(e){status.content=String(e.message||e);status.exit_code=1;status.ok=false}
+  const wait=Math.max(0,320-(Date.now()-started));if(wait)await new Promise(r=>setTimeout(r,wait));
+  status.pending=false;status.uiStage='';chat.updatedAt=Date.now();await saveChats();const idx=chat.messages.indexOf(status);if(idx>=0)replaceMessageNode(idx,status);
+}
+async function runSkill(skill,arg,displayText){
+  const chat=activeChat();if(!chat)return;
+  if(skill.id==='terminal'||skill.name==='terminal'){
+    const command=arg.trim();if(!command){toast('Pakai: /terminal <command>');return}
+    return runTerminalCommand(command,displayText||('/terminal '+command));
+  }
+  const prompt=arg.trim()?arg.trim():'Jalankan skill ini.';
+  const userText=`/${skill.name} ${prompt}`.trim();
+  const um={role:'user',content:userText,displayContent:displayText||userText};chat.messages.push(um);appendMessage(um);chat.updatedAt=Date.now();
+  if(chat.title==='New chat')chat.title=`${skill.name}: ${prompt}`.slice(0,50);
+  renderChatList();await saveChats();
+  await generateAssistantReply(chat,skill.prompt||skill.description||'');
+}
+function buildApiMessages(chat,extraSystem){
+  // Gemma-2 / many GGUF chat templates require strict user<->assistant alternation
+  // and do NOT accept a separate 'system' role. Merge system text into first user turn.
+  const agentNote = settings.agentMode ? 'Agent mode aktif: kamu boleh memberi langkah command Termux/Linux yang jelas. Jika user meminta aksi terminal, sarankan format /term <command>.' : '';
+  const sys=[settings.systemPrompt||'',chat.systemPrompt||'',agentNote,extraSystem||''].filter(Boolean).join('\n\n').trim();
+  const raw=[];
+  for(const m of (chat?.messages||[])){
+    if(m.pending)continue;
+    let role=m.role==='user'?'user':(m.role==='assistant'?'assistant':null);
+    if(!role)continue;
+    let content='',images=null;
+    if(m.type==='terminal'){
+      role='assistant';content=`Terminal command: ${m.command}\nExit code: ${m.exit_code}\nOutput:\n${m.content||''}`;
+    }else if(m.type==='browser'){
+      role='assistant';content=`Web results for: ${m.query||m.url}\n${(m.results||[]).map(r=>`- ${r.title||r.url} ${r.url}: ${r.snippet||''}`).join('\n')}`;
+    }else{
+      content=String(m.content||'').trim();
+      if(m.images&&m.images.length)images=m.images;
+    }
+    if(!content&&!images)continue;
+    raw.push({role,content,images});
+  }
+  // merge consecutive same-role turns so roles always alternate
+  const msgs=[];
+  for(const m of raw){
+    const last=msgs[msgs.length-1];
+    if(last&&last.role===m.role){
+      last.content=(last.content?last.content+'\n\n':'')+(m.content||'');
+      if(!last.images&&m.images)last.images=m.images;
+    }else{
+      msgs.push({role:m.role,content:m.content,images:m.images});
+    }
+  }
+  // must start with user and end with user (assistant generation follows)
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  while(msgs.length&&msgs[msgs.length-1].role!=='user')msgs.pop();
+  if(!msgs.length)msgs.push({role:'user',content:'Hello'});
+  if(sys){
+    msgs[0].content=(sys+'\n\n'+(msgs[0].content||'')).trim();
+  }
+  return msgs.map(m=>m.images?{role:m.role,content:m.content,images:m.images}:{role:m.role,content:m.content});
+}
+let _typeState=null;
+function setLiveStage(stage){
+  if(!_typeState)return;
+  _typeState.stage=stage;
+  if(stage==='creatingCode')_typeState.msg.uiStage='creatingCode';
+  else if(stage==='writing')_typeState.msg.uiStage='writing';
+  renderLiveActivity();
+}
+function renderLiveActivity(){
+  if(!_typeState)return;
+  const html=activityHtml(_typeState.msg);
+  if(html===_typeState.lastActHtml)return;
+  _typeState.lastActHtml=html;
+  const el=_typeState.el;
+  if(!el||!el.isConnected)return;
+  const bubble=el.querySelector('.msg-bubble');
+  if(!bubble)return;
+  const content=bubble.querySelector('.content');
+  let act=bubble.querySelector('.activity-card');
+  if(!html){if(act)act.remove();return}
+  if(!act){
+    act=document.createElement('div');act.className='activity-card';
+    bubble.insertBefore(act,content);
+  }
+  const tpl=document.createElement('template');tpl.innerHTML=html;
+  act.innerHTML=tpl.content.firstElementChild?tpl.content.firstElementChild.innerHTML:'';
+}
+function renderLiveBubble(){
+  if(!_typeState)return;
+  const el=_typeState.el;
+  if(!el||!el.isConnected)return;
+  const c=el.querySelector('.content');
+  if(!c)return;
+  const showText=_typeState.shown||'';
+  // fast path: plain prose -> update ONE text node, never rebuild DOM (prevents Android Chrome flicker)
+  if(!/[\n`*_#\[>~|]/.test(showText)){
+    let tn=c.firstChild,cur=c.querySelector('.typing-cursor');
+    if(!tn||tn.nodeType!==3){c.textContent='';tn=document.createTextNode('');c.appendChild(tn)}
+    tn.nodeValue=showText;
+    if(!cur){cur=document.createElement('span');cur.className='typing-cursor';c.appendChild(cur)}
+    else if(cur.previousSibling!==tn)c.appendChild(cur);
+    scrollBottom();return;
+  }
+  const now=performance.now();
+  if(now-_lastMdPaint<170&&_typeState.queue.length)return;
+  _lastMdPaint=now;
+  c.innerHTML=mdSafe(showText);
+  const cursor='<span class="typing-cursor"></span>';
+  const blocks=c.querySelectorAll('p,li,h1,h2,h3,pre,td');
+  if(blocks.length) blocks[blocks.length-1].insertAdjacentHTML('beforeend',cursor);
+  else c.insertAdjacentHTML('beforeend',cursor);
+  scrollBottom();
+}
+let _lastMdPaint=0;
+let _lastLivePaint=0;
+function pumpTypewriter(){
+  if(!_typeState)return;
+  const st=_typeState;
+  if(st.queue.length){
+    const step=Math.max(4,Math.ceil(st.queue.length/3));
+    st.shown+=st.queue.slice(0,step);
+    st.queue=st.queue.slice(step);
+    const codeOpen=(st.shown.match(/```/g)||[]).length%2===1;
+    const nextStage=codeOpen?'creatingCode':'writing';
+    if(st.stage!==nextStage)setLiveStage(nextStage);
+    const now=performance.now();
+    if(now-_lastLivePaint>90||!st.queue.length){_lastLivePaint=now;renderLiveBubble()}
+    setTimeout(()=>requestAnimationFrame(pumpTypewriter),16);
+  }else if(!st.streamDone){
+    setTimeout(()=>requestAnimationFrame(pumpTypewriter),40);
+  }else{
+    st.msg.content=st.shown||st.msg.content;
+    st.msg.pending=false;st.msg.uiStage='';
+    const c=activeChat();if(c){c.updatedAt=Date.now();saveChats()}
+    _typeState=null;
+    const idx=c?c.messages.indexOf(st.msg):-1;
+    if(idx>=0)replaceMessageNode(idx,st.msg);
+    setGenerating(false);abortCtrl=null;
+  }
+}
+async function generateAssistantReply(chat,extraSystem=''){
+  const model=settings.model||chat.model||models[0]||'local-llama-model';
+  chat.model=model;updateTopModel();
+  const apiMessages=buildApiMessages(chat,extraSystem),temp=Number(settings.temperature??0.7),stream=settings.stream!==false;
+  const options={temperature:temp};
+  if(settings.contextMode==='limited'){const n=parseInt(settings.maxTokens||0,10);if(n>0)options.num_predict=n}
+  const assistantMsg={role:'assistant',content:'',pending:true,uiStage:'thinking'};
+  chat.messages.push(assistantMsg);
+  const assistantNode=appendMessage(assistantMsg);
+  setGenerating(true);abortCtrl=new AbortController();
+  _typeState={msg:assistantMsg,el:assistantNode,queue:'',shown:'',stage:'thinking',streamDone:false,lastActHtml:''};
+  renderLiveActivity();
+  requestAnimationFrame(pumpTypewriter);
+  try{
+    const callEngine=messages=>fetch(API.ollama+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages,stream,options}),signal:abortCtrl.signal});
+    let res=await callEngine(apiMessages);
+    if(res.status===400&&apiMessages.length>1){
+      // template fallback: some GGUF templates reject history/system -> retry with last user turn only
+      res=await callEngine([apiMessages[apiMessages.length-1]]);
+    }
+    if(!res.ok)throw new Error(`Engine error ${res.status}: ${(await res.text()).slice(0,300)}`);
+    if(!stream){
+      const d=await res.json();const full=d?.message?.content||d?.choices?.[0]?.message?.content||'(no response)';
+      assistantMsg.content=full;_typeState.queue+=full;_typeState.streamDone=true;
+      await new Promise(r=>setTimeout(r,120));
+      assistantMsg.pending=false;assistantMsg.uiStage='';
+      _typeState=null;
+      const idx=chat.messages.indexOf(assistantMsg);if(idx>=0)replaceMessageNode(idx,assistantMsg);
+      chat.updatedAt=Date.now();await saveChats();setGenerating(false);abortCtrl=null;return;
+    }
+    const reader=res.body.getReader(),decoder=new TextDecoder();let buffer='';
+    while(true){const{done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});const lines=buffer.split('\n');buffer=lines.pop()||'';
+      for(const line of lines){if(!line.trim())continue;try{const p=JSON.parse(line),ch=p?.message?.content||'';if(ch){assistantMsg.content+=ch;if(_typeState)_typeState.queue+=ch}if(p?.done){} }catch{}}}
+    if(_typeState)_typeState.streamDone=true;
+    if(!assistantMsg.content){assistantMsg.content='(empty response)';if(_typeState)_typeState.queue+='(empty response)'}
+    chat.updatedAt=Date.now();
+  }catch(err){
+    _typeState=null;
+    if(err.name==='AbortError'){assistantMsg.content=assistantMsg.content||'[Stopped]';assistantMsg.pending=false;assistantMsg.uiStage=''}
+    else{assistantMsg.content=`⚠️ ${err.message}\n\nPastikan engine llama-server aktif.`;assistantMsg.pending=false;assistantMsg.uiStage='';setEngineStatus(false,t('engDown'))}
+    chat.updatedAt=Date.now();await saveChats();const idx=chat.messages.indexOf(assistantMsg);if(idx>=0)replaceMessageNode(idx,assistantMsg);setGenerating(false);abortCtrl=null;
+  }
+}
+
+
+/* ===== BROWSER / WEB SEARCH TOOL ===== */
+let lastBrowserResults=[];
+function openBrowserTool(){document.getElementById('browserOut').innerHTML='';openModal('browserModal');setTimeout(()=>document.getElementById('browserUrl').focus(),50)}
+async function runBrowserSearch(){
+  const q=document.getElementById('browserUrl').value.trim();if(!q)return;
+  const out=document.getElementById('browserOut');
+  out.innerHTML=`<div class="activity-card"><div class="activity-head"><span class="spin"></span><span class="shimmer-text">${t('searching')}</span></div></div>`;
+  try{
+    const r=await jpost('/api/browser/search',{query:q,url:/^https?:\/\//i.test(q)?q:''});
+    lastBrowserResults=r.results||[];
+    if(!lastBrowserResults.length){out.innerHTML=`<div class="small-muted">${t('noResults')} ${esc(r.error||'')}</div>`;return}
+    out.innerHTML=lastBrowserResults.map((x,idx)=>`<div class="browser-result"><div class="br-title"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a></div><div class="br-url">${esc(x.url)}</div><div style="color:var(--muted);margin-top:3px">${esc(x.snippet||'')}</div><div class="br-actions"><button class="btn small" onclick="askBrowserResult(${idx})">${t('askAI')}</button></div></div>`).join('');
+  }catch(e){out.innerHTML=`<div class="small-muted">${t('noResults')}: ${esc(e.message)}</div>`}
+}
+function askBrowserResult(idx){
+  const chatResults=(activeChat()?.messages||[]).slice().reverse().find(m=>m.type==='browser')?.results||[];
+  const r=lastBrowserResults[idx]||chatResults[idx];
+  if(!r)return;
+  closeModal('browserModal');
+  const ctx=`Sumber web: ${r.title||r.url}\nURL: ${r.url}\nRingkasan: ${r.snippet||''}\n\nPertanyaan: `;
+  const p=document.getElementById('prompt');
+  p.value=(ctx+p.value).trim();autoGrow();p.focus();toast(t('insertChat'));
+}
+async function runBrowserCommand(query,url,displayText){
+  const chat=activeChat();if(!chat)return;
+  const um={role:'user',content:displayText,displayContent:displayText};chat.messages.push(um);appendMessage(um);
+  const status={role:'assistant',type:'browser',query,url,results:[],pending:true,uiStage:'browser'};
+  chat.messages.push(status);appendMessage(status);chat.updatedAt=Date.now();await saveChats();
+  const started=Date.now();
+  try{
+    const r=await jpost('/api/browser/search',{query,url});
+    status.results=r.results||[];status.error=r.error||'';
+  }catch(e){status.error=String(e.message||e)}
+  const wait=Math.max(0,300-(Date.now()-started));if(wait)await new Promise(r=>setTimeout(r,wait));
+  status.pending=false;status.uiStage='';chat.updatedAt=Date.now();await saveChats();const idx=chat.messages.indexOf(status);if(idx>=0)replaceMessageNode(idx,status);
+  if(status.results.length){
+    const context=status.results.slice(0,4).map((r,i)=>`[${i+1}] ${r.title||r.url} (${r.url})\n${r.snippet||''}`).join('\n\n');
+    await generateAssistantReply(chat,`Gunakan hasil pencarian web berikut jika relevan. Sertakan sumber/URL secara singkat.\n\n${context}`);
+  }
+}
+
+async function copyMsg(i){const c=activeChat();if(!c)return;const v=c.messages[i]?.displayContent||c.messages[i]?.content||'';try{await navigator.clipboard.writeText(v);toast(t('copy'))}catch{toast('Copy failed')}}
+async function regenLast(){const c=activeChat();if(!c||isGenerating)return;for(let i=c.messages.length-1;i>=0;i--){if(c.messages[i].role==='assistant'){c.messages.splice(i,1);break}}await saveChats();renderThread();await generateAssistantReply(c)}
+function exportChat(){
+  const c=activeChat();if(!c){toast('No chat');return}
+  const lines=[`# ${c.title||'Chat'}`,'',`Model: ${c.model||settings.model||''}`,`Date: ${new Date().toLocaleString()}`,''];
+  for(const m of c.messages){
+    if(m.type==='terminal')lines.push(`## Terminal`,'','```bash',m.command||'', '```','','```',m.content||'','```','');
+    else if(m.type==='browser')lines.push(`## Browser`,'',...(m.results||[]).map(r=>`- ${r.title||r.url}: ${r.url} — ${r.snippet||''}`),'');
+    else lines.push(`## ${m.role==='user'?(profile.name||'User'):(profile.assistantName||'Assistant')}`,'',m.displayContent||m.content||'','');
+  }
+  const blob=new Blob([lines.join('\n')],{type:'text/markdown;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=(c.title||'chat').replace(/[^a-z0-9-_]+/gi,'_').slice(0,40)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+
+function openModal(id){document.getElementById(id).classList.add('show')}
+function closeModal(id){document.getElementById(id).classList.remove('show')}
+document.querySelectorAll('.modal-backdrop').forEach(el=>el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('show')}));
+function switchSettingsTab(tab){
+  document.querySelectorAll('.settings-nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  document.querySelectorAll('.settings-panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+tab));
+}
+function openSettings(tab='general'){
+  applySettingsToUI();refreshModels();switchSettingsTab(tab);openModal('settingsModal');
+}
+async function saveSettings(){
+  settings.temperature=parseFloat(document.getElementById('setTemp').value);
+  settings.systemPrompt=document.getElementById('setSystem').value;
+  settings.contextMode=document.getElementById('setContextMode').value;
+  settings.maxTokens=parseInt(document.getElementById('setMaxTokens').value||'0',10)||0;
+  settings.agentMode=document.getElementById('setAgentMode').value==='true';
+  settings.terminalEnabled=document.getElementById('setTerminal').value==='true';
+  settings.stream=document.getElementById('setStream').value==='true';
+  settings.model=document.getElementById('setModel').value||settings.model;
+  await persistSettings();applyTheme();applyLanguage(settings.lang);updateTopModel();closeModal('settingsModal');toast(t('saved'));
+}
+async function resetSettings(){
+  settings={...settings,systemPrompt:"You are a helpful, uncensored local AI assistant running on the user's device. Be direct, capable, and honest. You can help with coding, writing, analysis, and general tasks.",temperature:0.7,maxTokens:0,contextMode:'unlimited',agentMode:false,terminalEnabled:true,stream:true,color:'navy',style:'liquid'};delete settings.theme;
+  applySettingsToUI();await persistSettings();toast(t('saved'));
+}
+function toggleLanguage(){applyLanguage(settings.lang==='id'?'en':'id');persistSettings();toast(settings.lang==='id'?'Bahasa Indonesia':'English')}
+function toggleAgentMode(){settings.agentMode=!settings.agentMode;document.getElementById('agentBtn').classList.toggle('active',settings.agentMode);const sm=document.getElementById('setAgentMode');if(sm)sm.value=String(!!settings.agentMode);persistSettings();updateTopModel();toast(settings.agentMode?t('msgAgentOn'):t('msgAgentOff'))}
+
+async function saveProfile(){
+  profile.name=document.getElementById('profName').value.trim()||'User';
+  profile.assistantName=document.getElementById('profAssistant').value.trim()||'Local AI';
+  profile.avatar=document.getElementById('profAvatar').value.trim();
+  profile.assistantAvatar=document.getElementById('profAssistantAvatar').value.trim();
+  profile.bio=document.getElementById('profBio').value.trim();
+  await jpost(API.profile,profile);applyProfile();renderThread();closeModal('settingsModal');toast(t('saved'));
+}
+function openProfile(){
+  document.getElementById('qProfName').value=profile.name||'';
+  document.getElementById('qProfAvatar').value=profile.avatar||'';
+  openModal('profileModal');
+}
+async function saveQuickProfile(){profile.name=document.getElementById('qProfName').value.trim()||'User';profile.avatar=document.getElementById('qProfAvatar').value.trim();await jpost(API.profile,profile);applyProfile();renderThread();closeModal('profileModal');toast(t('saved'))}
+
+function openSkills(){renderSkills();loadMcp();openModal('skillsModal')}
+
+const MODEL_CATALOG = [
+  {name:'Gemma 2 2B Abliterated (Uncensored)', file:'gemma-2-2b-it-abliterated-Q4_K_M.gguf', size:'1.6 GB', ram:'4-8 GB', tag:'uncensored', recommended:true,
+   url:'https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf',
+   note:'Cepat, ringan, stabil di HP 8GB+. Sudah terpasang di project ini.'},
+  {name:'Dolphin 2.9 Llama 3 8B (Uncensored)', file:'dolphin-2.9-llama3-8b-v2.9-q4_K_M.gguf', size:'4.9 GB', ram:'8-12 GB', tag:'uncensored', recommended:true,
+   url:'https://huggingface.co/cognitivecomputations/dolphin-2.9-llama3-8b-v2.9-gguf/resolve/main/dolphin-2.9-llama3-8b-v2.9-q4_K_M.gguf',
+   note:'Lebih pintar, uncensored. Cocok RAM 8GB+ (swap disarankan).'},
+  {name:'Dolphin 2.8 Mistral 7B v02 (Uncensored)', file:'dolphin-2.8-mistral-7b-v02-q4_K_M.gguf', size:'4.4 GB', ram:'8-12 GB', tag:'uncensored', recommended:false,
+   url:'https://huggingface.co/cognitivecomputations/dolphin-2.8-mistral-7b-v02-gguf/resolve/main/dolphin-2.8-mistral-7b-v02-q4_K_M.gguf',
+   note:'Mistral 7B uncensored, bagus untuk coding & chat.'},
+  {name:'Llama 3.2 3B Abliterated (Uncensored)', file:'Llama-3.2-3B-Instruct-abliterated-Q4_K_M.gguf', size:'2.0 GB', ram:'6-8 GB', tag:'uncensored', recommended:true,
+   url:'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-abliterated-GGUF/resolve/main/Llama-3.2-3B-Instruct-abliterated-Q4_K_M.gguf',
+   note:'Lebih baru dari Gemma 2B, masih ringan untuk HP 8GB.'},
+  {name:'Qwen2.5 3B Abliterated (Uncensored)', file:'Qwen2.5-3B-Instruct-abliterated-Q4_K_M.gguf', size:'2.1 GB', ram:'6-8 GB', tag:'uncensored', recommended:false,
+   url:'https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-abliterated-GGUF/resolve/main/Qwen2.5-3B-Instruct-abliterated-Q4_K_M.gguf',
+   note:'Qwen 3B uncensored, bagus multilingual.'},
+  {name:'Llama 3.2 3B Instruct (Normal/Safe)', file:'Llama-3.2-3B-Instruct-Q4_K_M.gguf', size:'2.0 GB', ram:'6-8 GB', tag:'normal', recommended:false,
+   url:'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
+   note:'Model normal (aman/tersensor) dari Meta, kualitas bagus.'},
+  {name:'Qwen2.5 1.5B Instruct (Normal/Safe)', file:'qwen2.5-1.5b-instruct-q4_k_m.gguf', size:'1.0 GB', ram:'4-6 GB', tag:'normal', recommended:false,
+   url:'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf',
+   note:'Sangat ringan, normal/safe, cocok HP RAM kecil.'},
+  {name:'Phi-3.5 Mini Instruct (Normal/Safe)', file:'Phi-3.5-mini-instruct-Q4_K_M.gguf', size:'2.4 GB', ram:'6-8 GB', tag:'normal', recommended:false,
+   url:'https://huggingface.co/bartowski/Phi-3.5-mini-instruct-GGUF/resolve/main/Phi-3.5-mini-instruct-Q4_K_M.gguf',
+   note:'Model Microsoft, reasoning bagus, normal/safe.'}
+];
+function renderModelCatalog(){
+  const el=document.getElementById('modelCatalogList'); if(!el) return;
+  const cur=(settings.model||'').toLowerCase();
+  el.innerHTML = MODEL_CATALOG.map(m=>{
+    const installed = (models||[]).some(x=>(x||'').toLowerCase()===m.file.toLowerCase()) || cur===m.file.toLowerCase();
+    const badge = m.recommended ? `<span style="color:#86efac;font-size:11px">★ ${t('recommended')}</span>` : `<span style="color:var(--muted2);font-size:11px">${m.tag}</span>`;
+    const inst = installed ? `<span style="color:#7ae7d6;font-size:11px">✓ ${t('installed')}</span>` : '';
+    const cmd = modelDownloadCmd(m);
+    return `<div style="padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg3)">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+        <div style="min-width:0"><div style="font-weight:600;font-size:13px">${esc(m.name)}</div>
+        <div class="small-muted" style="margin-top:4px">${esc(m.note)}</div>
+        <div class="small-muted" style="margin-top:6px">${t('size')}: ${esc(m.size)} • ${t('ram')}: ${esc(m.ram)} • ${badge} ${inst}</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn small" onclick='copyText(${JSON.stringify(cmd)})'>${t('copyCmd')}</button>
+        <button class="btn small" onclick='useModelFile(${JSON.stringify(m.file)})'>Pilih</button>
+      </div>
+      <div class="small-muted" style="margin-top:8px;word-break:break-all;font-family:ui-monospace,monospace;font-size:11px">${esc(cmd)}</div>
+    </div>`;
+  }).join('');
+  const box=document.getElementById('connectCmd');
+  if(box) box.value = connectCommand();
+}
+function modelDownloadCmd(m){
+  const dir='~/uncensored-ai/Shared/models';
+  return `mkdir -p ${dir} && cd ${dir} && (wget -c --show-progress -O "${m.file}" "${m.url}" || curl -L -C - --progress-bar -o "${m.file}" "${m.url}")`;
+}
+function connectCommand(){
+  return `# Termux (Android, arm64, RAM 8GB+ disarankan)\npkg update -y && pkg install -y python wget curl git clang cmake\ncd ~ && [ -d uncensored-ai ] || git clone https://github.com/dhx333666/uncensored-ai-web-ui.git uncensored-ai\ncd ~/uncensored-ai\nmkdir -p Shared/models && cd Shared/models\n# Download model uncensored (stabil, ringan)\nwget -c --show-progress -O gemma-2-2b-it-abliterated-Q4_K_M.gguf \"https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf\" || curl -L -C - --progress-bar -o gemma-2-2b-it-abliterated-Q4_K_M.gguf \"https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf\"\ncd ~/uncensored-ai && bash Android/start-web.sh\n# Buka http://localhost:3333\n\n# Linux (Ubuntu/Debian, arm64/x64)\n# sudo apt update && sudo apt install -y python3 wget curl git build-essential cmake\n# git clone https://github.com/dhx333666/uncensored-ai-web-ui.git && cd uncensored-ai-web-ui\n# bash Linux/start-web.sh  (lihat README)`;
+}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);toast(t('copied'))}
+  catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(t('copied'))}
+}
+function copyConnectCmd(){copyText(connectCommand())}
+function useModelFile(file){settings.model=file;persistSettings();updateTopModel();const sel=document.getElementById('setModel');if(sel){let found=false;[...sel.options].forEach(o=>{if(o.value===file){sel.value=file;found=true}});if(!found){const o=document.createElement('option');o.value=file;o.textContent=file;o.selected=true;sel.appendChild(o)}}toast(file)}
+function openTermuxApp(){
+  const cmd=connectCommand();copyText(cmd);
+  window.location.href='termux://';
+  setTimeout(()=>toast('Command disalin. Buka Termux lalu paste.'),800);
+}
+function renderSkills(){
+  const el=document.getElementById('skillsList');
+  el.innerHTML=skills.map(s=>`
+    <div style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg3)">
+      <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">/${esc(s.name)} <span class="small-muted">(${esc(s.type||'prompt')})</span></div><div class="small-muted" style="margin-top:4px">${esc(s.description||'')}</div></div>
+      <button class="btn small" onclick="prefillSkill('${esc(s.id)}')">Edit</button>
+      <button class="btn small" onclick="deleteSkill('${esc(s.id)}')">Del</button>
+    </div>`).join('');
+}
+function prefillSkill(id){const s=skills.find(x=>x.id===id);if(!s)return;document.getElementById('newSkillName').value=s.name||'';document.getElementById('newSkillType').value=s.type||'prompt';document.getElementById('newSkillDesc').value=s.description||'';document.getElementById('newSkillPrompt').value=s.prompt||''}
+async function installSkill(){
+  const name=document.getElementById('newSkillName').value.trim().toLowerCase().replace(/\s+/g,'-');if(!name){toast('Nama skill wajib');return}
+  const skill={name,type:document.getElementById('newSkillType').value,description:document.getElementById('newSkillDesc').value.trim(),prompt:document.getElementById('newSkillPrompt').value};
+  try{await jpost(API.skillsInstall,skill);skills=await jget(API.skills);renderSkills();toast(t('saved'));['newSkillName','newSkillDesc','newSkillPrompt'].forEach(x=>document.getElementById(x).value='')}catch{toast('Skill error')}
+}
+async function deleteSkill(name){if(!confirm('Delete skill '+name+'?'))return;try{await jpost(API.skills,{name},'DELETE');skills=await jget(API.skills);renderSkills();toast(t('saved'))}catch{toast('Error')}}
+async function loadMcp(){try{mcpConfig=await jget(API.mcp)}catch{}document.getElementById('mcpJson').value=JSON.stringify(mcpConfig,null,2)}
+async function saveMcp(){try{const obj=JSON.parse(document.getElementById('mcpJson').value||'{}');await jpost(API.mcp,obj);mcpConfig=obj;toast(t('saved'))}catch{toast('Invalid JSON')}}
+
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('drawerBackdrop').classList.add('show')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('drawerBackdrop').classList.remove('show')}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){['settingsModal','profileModal','skillsModal'].forEach(closeModal);hideSlash();closeSidebar()}
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();newChat()}
+});
+
+/* ===== HOME SCREEN SHORTCUT / PWA INSTALL ===== */
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;const b=document.getElementById('installTriggerBtn');if(b)b.style.display='block'});
+function openInstall(){openModal('installModal')}
+async function triggerInstall(){
+  if(!deferredInstallPrompt)return;
+  deferredInstallPrompt.prompt();
+  try{await deferredInstallPrompt.userChoice}catch{}
+  deferredInstallPrompt=null;const b=document.getElementById('installTriggerBtn');if(b)b.style.display='none';
+  closeModal('installModal');
+}
+window.addEventListener('load',()=>{
+  const q=new URLSearchParams(location.search);
+  if(q.get('new')==='1'){newChat()}
+  if(q.get('browser')==='1'){openBrowserTool()}
+});
+
+setInterval(refreshHealth,10000);
+setInterval(refreshModels,30000);
+loadAll();
+</script>
+</body>
+</html>
