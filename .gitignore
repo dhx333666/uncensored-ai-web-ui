@@ -1,4 +1,5 @@
 # Model berat & binary engine (jangan di-upload ke GitHub)
+Shared/models/*.gguf
 models/*.gguf
 bin/
 *.so
@@ -14,3 +15,10 @@ chat_data/
 # Python cache
 __pycache__/
 *.pyc
+
+# APK build outputs / secrets
+android-app/build/
+android-app/.gradle/
+android-app/*.keystore
+android-app/*.apk
+android-app/*.idsig

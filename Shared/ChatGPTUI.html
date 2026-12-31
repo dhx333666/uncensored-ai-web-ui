@@ -378,6 +378,7 @@ body[data-style="solid"] .send-btn{background:var(--accent);color:var(--on-accen
   .theme-cards{grid-template-columns:1fr 1fr}
   .liquid-bg .mesh{display:none}
   .topbar-right .hide-sm{display:none}
+  #engineText{display:none}
   /* Android Chrome stability: static aurora + no live backdrop-filter repaints = no flicker/glitch */
   .liquid-bg .orb{animation:none!important;will-change:auto}
   .shimmer-text{animation:none;background:none;-webkit-text-fill-color:var(--text)}
@@ -532,6 +533,7 @@ body[data-style="solid"] .send-btn{background:var(--accent);color:var(--on-accen
           <button data-tab="personalization" onclick="switchSettingsTab('personalization')" data-i18n="tabPersonalization">Personalization</button>
           <button data-tab="agent" onclick="switchSettingsTab('agent')" data-i18n="tabAgent">Agent & Terminal</button>
           <button data-tab="model" onclick="switchSettingsTab('model')" data-i18n="tabModel">Model & Context</button>
+          <button data-tab="models" onclick="switchSettingsTab('models');renderModelCatalog()" data-i18n="tabModels">Model Catalog</button>
         </div>
 
         <div>
@@ -659,6 +661,24 @@ body[data-style="solid"] .send-btn{background:var(--accent);color:var(--on-accen
             <div class="hint" data-i18n="ctxHint">Batas nyata context tetap bergantung pada RAM dan context size llama-server.</div>
             <div class="row"><button class="btn primary" onclick="saveSettings()" data-i18n="save">Save</button></div>
           </div>
+
+          <div class="settings-panel" id="tab-models">
+            <div class="field">
+              <label data-i18n="modelCatalog">Katalog Model (Uncensored + Normal)</label>
+              <div class="hint" data-i18n="modelCatalogHint">Pilih model, salin perintah wget/curl, lalu jalankan di Termux/Linux. Setelah download selesai, restart server dan pilih model.</div>
+            </div>
+            <div id="modelCatalogList" style="display:flex;flex-direction:column;gap:10px"></div>
+            <div class="divider"></div>
+            <div class="field">
+              <label data-i18n="connectTermux">Hubungkan ke Termux / Linux (Agent)</label>
+              <div class="hint" data-i18n="connectHint">APK/Web UI ini adalah tampilan chat. Engine + model berjalan di Termux (Android) atau terminal Linux. Jalankan script ini untuk install/menjalankan agent lokal.</div>
+              <textarea id="connectCmd" class="textarea" style="min-height:130px;font-family:ui-monospace,monospace;font-size:12px" readonly></textarea>
+              <div class="row">
+                <button class="btn" onclick="copyConnectCmd()" data-i18n="copyCmd">Copy command</button>
+                <button class="btn" onclick="openTermuxApp()" data-i18n="openTermux">Open Termux</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -772,7 +792,7 @@ const I18N = {
     engOffline:'Engine belum terdeteksi. Jalankan `bash ~/uncensored-ai/Android/start-web.sh`.',
     engOnline:'engine online', engDown:'engine offline',
     noChats:'Belum ada chat.',
-    tabGeneral:'Umum', tabAppearance:'Tampilan', tabLanguage:'Bahasa',
+    tabGeneral:'Umum', tabAppearance:'Tampilan', tabLanguage:'Bahasa', tabModels:'Katalog Model',
     tabPersonalization:'Profil', tabAgent:'Agent & Terminal', tabModel:'Model & Context',
     systemPrompt:'System Prompt (Global)',
     systemPlaceholder:'Tulis instruksi global untuk AI...',
@@ -796,6 +816,9 @@ const I18N = {
     contextMode:'Mode Context', ctxUnlimited:'Unlimited (tanpa batas UI)',
     ctxLimited:'Limited', maxTokens:'Max output tokens (limited)',
     ctxHint:'Batas nyata context tetap bergantung pada RAM dan context size llama-server.',
+    modelCatalog:'Katalog Model (Uncensored + Normal)', modelCatalogHint:'Pilih model, salin perintah wget/curl, lalu jalankan di Termux/Linux. Setelah download selesai, restart server dan pilih model.',
+    connectTermux:'Hubungkan ke Termux / Linux (Agent)', connectHint:'APK/Web UI ini tampilan chat. Engine + model jalan di Termux (Android) atau terminal Linux. Jalankan script ini untuk install/menjalankan agent lokal.',
+    copyCmd:'Copy command', openTermux:'Buka Termux', copied:'Disalin', download:'Download', recommended:'Disarankan', installed:'Terpasang', size:'Ukuran', ram:'RAM',
     save:'Simpan', reset:'Reset', saved:'Tersimpan',
     skillsHint:'Gunakan /namaskill atau @namaskill. Skill prompt menyuntik instruksi; /term menjalankan command Termux.',
     addSkill:'Tambah / Install Skill', skillName:'Nama skill', skillType:'Tipe',
@@ -823,7 +846,7 @@ const I18N = {
     engOffline:'Engine not detected. Run `bash ~/uncensored-ai/Android/start-web.sh`.',
     engOnline:'engine online', engDown:'engine offline',
     noChats:'No chats yet.',
-    tabGeneral:'General', tabAppearance:'Appearance', tabLanguage:'Language',
+    tabGeneral:'General', tabAppearance:'Appearance', tabLanguage:'Language', tabModels:'Model Catalog',
     tabPersonalization:'Personalization', tabAgent:'Agent & Terminal', tabModel:'Model & Context',
     systemPrompt:'System Prompt (Global)',
     systemPlaceholder:'Write global instructions for the AI...',
@@ -847,6 +870,9 @@ const I18N = {
     contextMode:'Context mode', ctxUnlimited:'Unlimited (no UI cap)',
     ctxLimited:'Limited', maxTokens:'Max output tokens (limited)',
     ctxHint:'Actual context still depends on RAM and llama-server context size.',
+    modelCatalog:'Model Catalog (Uncensored + Normal)', modelCatalogHint:'Pick a model, copy the wget/curl command, then run it in Termux/Linux. After download, restart server and select the model.',
+    connectTermux:'Connect to Termux / Linux (Agent)', connectHint:'This APK/Web UI is the chat interface. Engine + model run in Termux (Android) or Linux terminal. Run this script to install/run the local agent.',
+    copyCmd:'Copy command', openTermux:'Open Termux', copied:'Copied', download:'Download', recommended:'Recommended', installed:'Installed', size:'Size', ram:'RAM',
     save:'Save', reset:'Reset', saved:'Saved',
     skillsHint:'Use /skillname or @skillname. Prompt skills inject instructions; /term runs Termux commands.',
     addSkill:'Add / Install Skill', skillName:'Skill name', skillType:'Type',
@@ -1290,7 +1316,8 @@ async function runSkill(skill,arg,displayText){
 function buildApiMessages(chat,extraSystem){
   // Gemma-2 / many GGUF chat templates require strict user<->assistant alternation
   // and do NOT accept a separate 'system' role. Merge system text into first user turn.
-  const sys=[settings.systemPrompt||'',chat.systemPrompt||'',extraSystem||''].filter(Boolean).join('\n\n').trim();
+  const agentNote = settings.agentMode ? 'Agent mode aktif: kamu boleh memberi langkah command Termux/Linux yang jelas. Jika user meminta aksi terminal, sarankan format /term <command>.' : '';
+  const sys=[settings.systemPrompt||'',chat.systemPrompt||'',agentNote,extraSystem||''].filter(Boolean).join('\n\n').trim();
   const raw=[];
   for(const m of (chat?.messages||[])){
     if(m.pending)continue;
@@ -1534,7 +1561,7 @@ async function resetSettings(){
   applySettingsToUI();await persistSettings();toast(t('saved'));
 }
 function toggleLanguage(){applyLanguage(settings.lang==='id'?'en':'id');persistSettings();toast(settings.lang==='id'?'Bahasa Indonesia':'English')}
-function toggleAgentMode(){settings.agentMode=!settings.agentMode;document.getElementById('agentBtn').classList.toggle('active',settings.agentMode);persistSettings();updateTopModel();toast(settings.agentMode?t('msgAgentOn'):t('msgAgentOff'))}
+function toggleAgentMode(){settings.agentMode=!settings.agentMode;document.getElementById('agentBtn').classList.toggle('active',settings.agentMode);const sm=document.getElementById('setAgentMode');if(sm)sm.value=String(!!settings.agentMode);persistSettings();updateTopModel();toast(settings.agentMode?t('msgAgentOn'):t('msgAgentOff'))}
 
 async function saveProfile(){
   profile.name=document.getElementById('profName').value.trim()||'User';
@@ -1552,6 +1579,75 @@ function openProfile(){
 async function saveQuickProfile(){profile.name=document.getElementById('qProfName').value.trim()||'User';profile.avatar=document.getElementById('qProfAvatar').value.trim();await jpost(API.profile,profile);applyProfile();renderThread();closeModal('profileModal');toast(t('saved'))}
 
 function openSkills(){renderSkills();loadMcp();openModal('skillsModal')}
+
+const MODEL_CATALOG = [
+  {name:'Gemma 2 2B Abliterated (Uncensored)', file:'gemma-2-2b-it-abliterated-Q4_K_M.gguf', size:'1.6 GB', ram:'4-8 GB', tag:'uncensored', recommended:true,
+   url:'https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf',
+   note:'Cepat, ringan, stabil di HP 8GB+. Sudah terpasang di project ini.'},
+  {name:'Dolphin 2.9 Llama 3 8B (Uncensored)', file:'dolphin-2.9-llama3-8b-v2.9-q4_K_M.gguf', size:'4.9 GB', ram:'8-12 GB', tag:'uncensored', recommended:true,
+   url:'https://huggingface.co/cognitivecomputations/dolphin-2.9-llama3-8b-v2.9-gguf/resolve/main/dolphin-2.9-llama3-8b-v2.9-q4_K_M.gguf',
+   note:'Lebih pintar, uncensored. Cocok RAM 8GB+ (swap disarankan).'},
+  {name:'Dolphin 2.8 Mistral 7B v02 (Uncensored)', file:'dolphin-2.8-mistral-7b-v02-q4_K_M.gguf', size:'4.4 GB', ram:'8-12 GB', tag:'uncensored', recommended:false,
+   url:'https://huggingface.co/cognitivecomputations/dolphin-2.8-mistral-7b-v02-gguf/resolve/main/dolphin-2.8-mistral-7b-v02-q4_K_M.gguf',
+   note:'Mistral 7B uncensored, bagus untuk coding & chat.'},
+  {name:'Llama 3.2 3B Abliterated (Uncensored)', file:'Llama-3.2-3B-Instruct-abliterated-Q4_K_M.gguf', size:'2.0 GB', ram:'6-8 GB', tag:'uncensored', recommended:true,
+   url:'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-abliterated-GGUF/resolve/main/Llama-3.2-3B-Instruct-abliterated-Q4_K_M.gguf',
+   note:'Lebih baru dari Gemma 2B, masih ringan untuk HP 8GB.'},
+  {name:'Qwen2.5 3B Abliterated (Uncensored)', file:'Qwen2.5-3B-Instruct-abliterated-Q4_K_M.gguf', size:'2.1 GB', ram:'6-8 GB', tag:'uncensored', recommended:false,
+   url:'https://huggingface.co/bartowski/Qwen2.5-3B-Instruct-abliterated-GGUF/resolve/main/Qwen2.5-3B-Instruct-abliterated-Q4_K_M.gguf',
+   note:'Qwen 3B uncensored, bagus multilingual.'},
+  {name:'Llama 3.2 3B Instruct (Normal/Safe)', file:'Llama-3.2-3B-Instruct-Q4_K_M.gguf', size:'2.0 GB', ram:'6-8 GB', tag:'normal', recommended:false,
+   url:'https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf',
+   note:'Model normal (aman/tersensor) dari Meta, kualitas bagus.'},
+  {name:'Qwen2.5 1.5B Instruct (Normal/Safe)', file:'qwen2.5-1.5b-instruct-q4_k_m.gguf', size:'1.0 GB', ram:'4-6 GB', tag:'normal', recommended:false,
+   url:'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf',
+   note:'Sangat ringan, normal/safe, cocok HP RAM kecil.'},
+  {name:'Phi-3.5 Mini Instruct (Normal/Safe)', file:'Phi-3.5-mini-instruct-Q4_K_M.gguf', size:'2.4 GB', ram:'6-8 GB', tag:'normal', recommended:false,
+   url:'https://huggingface.co/bartowski/Phi-3.5-mini-instruct-GGUF/resolve/main/Phi-3.5-mini-instruct-Q4_K_M.gguf',
+   note:'Model Microsoft, reasoning bagus, normal/safe.'}
+];
+function renderModelCatalog(){
+  const el=document.getElementById('modelCatalogList'); if(!el) return;
+  const cur=(settings.model||'').toLowerCase();
+  el.innerHTML = MODEL_CATALOG.map(m=>{
+    const installed = (models||[]).some(x=>(x||'').toLowerCase()===m.file.toLowerCase()) || cur===m.file.toLowerCase();
+    const badge = m.recommended ? `<span style="color:#86efac;font-size:11px">★ ${t('recommended')}</span>` : `<span style="color:var(--muted2);font-size:11px">${m.tag}</span>`;
+    const inst = installed ? `<span style="color:#7ae7d6;font-size:11px">✓ ${t('installed')}</span>` : '';
+    const cmd = modelDownloadCmd(m);
+    return `<div style="padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg3)">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+        <div style="min-width:0"><div style="font-weight:600;font-size:13px">${esc(m.name)}</div>
+        <div class="small-muted" style="margin-top:4px">${esc(m.note)}</div>
+        <div class="small-muted" style="margin-top:6px">${t('size')}: ${esc(m.size)} • ${t('ram')}: ${esc(m.ram)} • ${badge} ${inst}</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn small" onclick='copyText(${JSON.stringify(cmd)})'>${t('copyCmd')}</button>
+        <button class="btn small" onclick='useModelFile(${JSON.stringify(m.file)})'>Pilih</button>
+      </div>
+      <div class="small-muted" style="margin-top:8px;word-break:break-all;font-family:ui-monospace,monospace;font-size:11px">${esc(cmd)}</div>
+    </div>`;
+  }).join('');
+  const box=document.getElementById('connectCmd');
+  if(box) box.value = connectCommand();
+}
+function modelDownloadCmd(m){
+  const dir='~/uncensored-ai/Shared/models';
+  return `mkdir -p ${dir} && cd ${dir} && (wget -c --show-progress -O "${m.file}" "${m.url}" || curl -L -C - --progress-bar -o "${m.file}" "${m.url}")`;
+}
+function connectCommand(){
+  return `# Termux (Android, arm64, RAM 8GB+ disarankan)\npkg update -y && pkg install -y python wget curl git clang cmake\ncd ~ && [ -d uncensored-ai ] || git clone https://github.com/dhx333666/uncensored-ai-web-ui.git uncensored-ai\ncd ~/uncensored-ai\nmkdir -p Shared/models && cd Shared/models\n# Download model uncensored (stabil, ringan)\nwget -c --show-progress -O gemma-2-2b-it-abliterated-Q4_K_M.gguf \"https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf\" || curl -L -C - --progress-bar -o gemma-2-2b-it-abliterated-Q4_K_M.gguf \"https://huggingface.co/bartowski/gemma-2-2b-it-abliterated-GGUF/resolve/main/gemma-2-2b-it-abliterated-Q4_K_M.gguf\"\ncd ~/uncensored-ai && bash Android/start-web.sh\n# Buka http://localhost:3333\n\n# Linux (Ubuntu/Debian, arm64/x64)\n# sudo apt update && sudo apt install -y python3 wget curl git build-essential cmake\n# git clone https://github.com/dhx333666/uncensored-ai-web-ui.git && cd uncensored-ai-web-ui\n# bash Linux/start-web.sh  (lihat README)`;
+}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);toast(t('copied'))}
+  catch{const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();toast(t('copied'))}
+}
+function copyConnectCmd(){copyText(connectCommand())}
+function useModelFile(file){settings.model=file;persistSettings();updateTopModel();const sel=document.getElementById('setModel');if(sel){let found=false;[...sel.options].forEach(o=>{if(o.value===file){sel.value=file;found=true}});if(!found){const o=document.createElement('option');o.value=file;o.textContent=file;o.selected=true;sel.appendChild(o)}}toast(file)}
+function openTermuxApp(){
+  const cmd=connectCommand();copyText(cmd);
+  window.location.href='termux://';
+  setTimeout(()=>toast('Command disalin. Buka Termux lalu paste.'),800);
+}
 function renderSkills(){
   const el=document.getElementById('skillsList');
   el.innerHTML=skills.map(s=>`

@@ -1,0 +1,65 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK components
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Build debug APK
+        run: |
+          set -euo pipefail
+          cd android-app
+          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          PLATFORM="$SDK_ROOT/platforms/android-34/android.jar"
+          BT="$SDK_ROOT/build-tools/34.0.0"
+          BUILD=build
+          rm -rf "$BUILD" && mkdir -p "$BUILD/gen" "$BUILD/classes" "$BUILD/apk" "$BUILD/compiled"
+
+          "$BT/aapt2" compile --dir res -o "$BUILD/compiled/res.zip"
+          "$BT/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -R "$BUILD/compiled/res.zip" --java "$BUILD/gen" -o "$BUILD/apk/base.apk"
+
+          find src "$BUILD/gen" -name "*.java" > "$BUILD/sources.txt"
+          javac -source 1.8 -target 1.8 -classpath "$PLATFORM" -d "$BUILD/classes" @"$BUILD/sources.txt"
+
+          find "$BUILD/classes" -name "*.class" > "$BUILD/classes.txt"
+          "$BT/d8" --lib "$PLATFORM" --output "$BUILD/apk" --min-api 24 @"$BUILD/classes.txt"
+
+          cd "$BUILD/apk"
+          zip -u base.apk classes.dex
+          cd -
+          "$BT/zipalign" -f -p 4 "$BUILD/apk/base.apk" "$BUILD/LocalAI-aligned.apk"
+
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v -keystore debug.keystore -storepass android -keypass android -alias localai -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=LocalAI, OU=Local, O=LocalAI, L=Local, S=Local, C=ID"
+          fi
+          "$BT/apksigner" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android --out LocalAI.apk "$BUILD/LocalAI-aligned.apk"
+          "$BT/apksigner" verify LocalAI.apk
+          ls -lh LocalAI.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalAI-apk
+          path: android-app/LocalAI.apk

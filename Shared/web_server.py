@@ -384,14 +384,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
             body = self._read_body() if method in ('POST','PUT','DELETE') else None
         try:
             if LLAMA_CPP_MODE and ollama_path == '/api/tags':
-                # expose actual model name if possible
-                name = 'local-llama-model'
+                # list installed GGUF models
+                names = []
                 try:
-                    mf = [f for f in os.listdir(os.path.join(os.path.dirname(SCRIPT_DIR), 'Shared', 'models')) if f.endswith('.gguf')]
-                    if mf: name = mf[0]
+                    models_dir = os.path.join(SCRIPT_DIR, 'models')
+                    mf = sorted([f for f in os.listdir(models_dir) if f.lower().endswith('.gguf')])
+                    names = mf
                 except Exception:
                     pass
-                return self._send_json(200, {"models":[{"name":name, "model":name, "details":{"family":"gguf"}}]})
+                if not names: names = ['local-llama-model']
+                return self._send_json(200, {"models":[{"name":n, "model":n, "details":{"family":"gguf"}} for n in names]})
             if LLAMA_CPP_MODE and ollama_path == '/api/chat':
                 oreq = json.loads(body) if body else {}
                 opts = oreq.get('options', {}) or {}
