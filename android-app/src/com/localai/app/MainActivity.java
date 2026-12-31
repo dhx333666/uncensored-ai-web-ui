@@ -462,10 +462,11 @@ public class MainActivity extends Activity {
         terminalOutput.setText(terminalOutput.getText().toString() + "\n$ " + cmd + "\n...");
         final String base = getEngineUrl();
         new Thread(new Runnable(){ @Override public void run(){
+            // 1) Try local server terminal API
             try {
                 URL url = new URL(base + "/api/terminal");
                 HttpURLConnection c = (HttpURLConnection) url.openConnection();
-                c.setConnectTimeout(8000); c.setReadTimeout(30000);
+                c.setConnectTimeout(3000); c.setReadTimeout(15000);
                 c.setRequestMethod("POST"); c.setRequestProperty("Content-Type","application/json"); c.setDoOutput(true);
                 OutputStream os = c.getOutputStream();
                 String body = "{\"command\":" + JSONObject.quote(cmd) + "}";
@@ -478,30 +479,52 @@ public class MainActivity extends Activity {
                 String out = resp;
                 try { JSONObject j=new JSONObject(resp); out = j.optString("output", j.optString("error", resp)); } catch(Exception ignored){}
                 final String fout = out;
-                runOnUiThread(new Runnable(){ @Override public void run(){
-                    String cur = terminalOutput.getText().toString();
-                    if (cur.endsWith("...\n")) cur = cur.substring(0, cur.length()-4);
-                    terminalOutput.setText(cur + (fout==null||fout.isEmpty()?"(no output)":fout) + "\n");
-                }});
+                runOnUiThread(new Runnable(){ @Override public void run(){ appendTerminalOut(fout); }});
+                return;
+            } catch (Exception ignored) {}
+            // 2) Fallback: run locally inside APK (Android shell)
+            try {
+                ProcessBuilder pb = new ProcessBuilder("/system/bin/sh", "-c", cmd);
+                pb.redirectErrorStream(true);
+                pb.directory(getFilesDir());
+                Process pr = pb.start();
+                ByteArrayOutputStream baos = new ByteArrayOutputStream(); byte[] buf=new byte[2048]; int n;
+                InputStream is = pr.getInputStream();
+                while((n=is.read(buf))>0){ baos.write(buf,0,n); if(baos.size()>30000) break; }
+                pr.waitFor();
+                final String out = baos.toString("UTF-8");
+                runOnUiThread(new Runnable(){ @Override public void run(){ appendTerminalOut(out); }});
             } catch (final Exception e) {
-                runOnUiThread(new Runnable(){ @Override public void run(){
-                    String cur = terminalOutput.getText().toString();
-                    if (cur.endsWith("...\n")) cur = cur.substring(0, cur.length()-4);
-                    terminalOutput.setText(cur + "ERROR: " + e.getMessage() + "\n(Butuh server Local AI aktif. Gunakan script Connect/Debian di atas.)\n");
-                }});
+                runOnUiThread(new Runnable(){ @Override public void run(){ appendTerminalOut("ERROR: " + e.getMessage()); }});
             }
         }}).start();
     }
+
+    private void appendTerminalOut(String out) {
+        String cur = terminalOutput.getText().toString();
+        if (cur.endsWith("...\n")) cur = cur.substring(0, cur.length()-4);
+        if (out==null||out.trim().isEmpty()) out="(no output)";
+        terminalOutput.setText(cur + out + "\n");
+    }
     private void buildSetupPanel() {
         setupPanel = panel(); ScrollView sv=scroll(setupPanel); final LinearLayout p=inner(sv);
-        p.addView(heroCard("Install & Koneksi", "2 hal utama: (1) Install Model di APK, (2) Install Terminal AI (engine). Terminal AI bisa pakai Termux atau Linux."));
+        p.addView(heroCard("Install & Jalankan (Semua di APK)", "Tanpa Termux. Tanpa terminal eksternal. Install model + install engine langsung di dalam APK, lalu Start."));
 
         addSection(p, "1) Install Model (langsung di APK)");
         addMuted(p, "Model di-download & disimpan di dalam APK. Tidak lewat Termux.");
         p.addView(btn("Buka Model Manager (Install di APK)", true, new Runnable(){@Override public void run(){ showTab("models"); }}), lp(0,10,0,0));
 
-        addSection(p, "2) Install Terminal AI (engine)");
-        addMuted(p, "Jalankan terminal AI lewat Termux (disarankan) atau Linux. Pilih salah satu:");
+        addSection(p, "2) Install Engine AI (langsung di APK)");
+        addMuted(p, "Download engine llama.cpp (arm64) ke dalam APK. Tanpa Termux.");
+        LinearLayout er=row(p);
+        er.addView(btn("Install Engine", true, new Runnable(){@Override public void run(){ installEngineInApp(); }}), rowLp(1f,0));
+        er.addView(btn("Start Engine", false, new Runnable(){@Override public void run(){ startEngineInApp(); }}), rowLp(1f,8));
+
+        addSection(p, "3) Terminal AI (di dalam APK)");
+        addMuted(p, "Terminal bawaan APK (local shell). Tidak perlu Termux.");
+        p.addView(btn("Buka Terminal", false, new Runnable(){@Override public void run(){ showTab("terminal"); }}), lp(0,8,0,0));
+
+
         final String one = oneCmdTermux();
         p.addView(chipText("Opsi A — Termux (Android, stabil)"), lp(0,8,0,0));
         p.addView(codeBox(one), lp(0,8,0,0));
@@ -641,6 +664,171 @@ public class MainActivity extends Activity {
             .show();
     }
 
+
+    private void installEngineInApp() {
+        final java.io.File dir = new java.io.File(getFilesDir(), "engine");
+        if (!dir.exists()) dir.mkdirs();
+        final java.io.File bin = new java.io.File(dir, "llama-server");
+        if (bin.exists() && bin.length() > 100000) {
+            toast("Engine sudah terinstall di APK");
+            startEngineInApp();
+            return;
+        }
+        final String urlStr = "https://github.com/ggml-org/llama.cpp/releases/download/b13852/llama-b13852-bin-android-arm64.tar.gz";
+        final android.app.ProgressDialog pd = new android.app.ProgressDialog(this);
+        pd.setTitle("Install Engine AI (di APK)");
+        pd.setMessage("Mengunduh engine llama.cpp...");
+        pd.setProgressStyle(android.app.ProgressDialog.STYLE_HORIZONTAL);
+        pd.setMax(100); pd.setProgress(0); pd.setCancelable(false);
+        pd.show();
+        new Thread(new Runnable(){ @Override public void run(){
+            HttpURLConnection c=null; InputStream in=null; java.io.FileOutputStream fos=null;
+            java.io.File tgz = new java.io.File(dir, "llama.tar.gz");
+            try {
+                URL url = new URL(urlStr); c=(HttpURLConnection)url.openConnection();
+                c.setConnectTimeout(20000); c.setReadTimeout(60000); c.setInstanceFollowRedirects(true);
+                int code=c.getResponseCode(); long total=c.getContentLength();
+                in=(code>=200&&code<400)?c.getInputStream():c.getErrorStream();
+                fos=new java.io.FileOutputStream(tgz);
+                byte[] buf=new byte[8192]; int n; long done=0; long last=System.currentTimeMillis();
+                while((n=in.read(buf))>0){ fos.write(buf,0,n); done+=n; long now=System.currentTimeMillis();
+                    if(now-last>500){ last=now; final long fd=done,ft=total; runOnUiThread(new Runnable(){@Override public void run(){ if(ft>0){ pd.setProgress((int)(fd*100/ft)); pd.setMessage("Download engine: "+(fd/1024/1024)+" / "+(ft/1024/1024)+" MB"); } else { pd.setIndeterminate(true); pd.setMessage("Download engine: "+(fd/1024/1024)+" MB"); } }}); }
+                }
+                fos.close(); fos=null; in.close(); in=null; c.disconnect(); c=null;
+                runOnUiThread(new Runnable(){@Override public void run(){ pd.setIndeterminate(true); pd.setMessage("Mengekstrak engine..."); }});
+                // extract using toybox tar
+                ProcessBuilder pb = new ProcessBuilder("tar","-xzf", tgz.getAbsolutePath(), "-C", dir.getAbsolutePath());
+                try { pb.start().waitFor(); } catch(Exception ex) { pb = new ProcessBuilder("/system/bin/toybox","tar","-xzf", tgz.getAbsolutePath(), "-C", dir.getAbsolutePath()); }
+                pb = new ProcessBuilder("sh","-c","(tar -xzf '"+tgz.getAbsolutePath()+"' -C '"+dir.getAbsolutePath()+"' || /system/bin/toybox tar -xzf '"+tgz.getAbsolutePath()+"' -C '"+dir.getAbsolutePath()+"' || busybox tar -xzf '"+tgz.getAbsolutePath()+"' -C '"+dir.getAbsolutePath()+"') 2>&1");
+                pb.redirectErrorStream(true);
+                Process pr = pb.start();
+                ByteArrayOutputStream baos=new ByteArrayOutputStream(); byte[] b2=new byte[1024]; int nn; InputStream is2=pr.getInputStream(); while((nn=is2.read(b2))>0){ if(baos.size()<4000) baos.write(b2,0,nn); }
+                pr.waitFor();
+                // find extracted llama-server
+                java.io.File found = findFile(dir, "llama-server");
+                if (found != null && !found.getAbsolutePath().equals(bin.getAbsolutePath())) {
+                    // copy bin and libs to engine dir root
+                    java.io.File parent = found.getParentFile();
+                    if (parent != null) {
+                        java.io.File[] libs = parent.listFiles();
+                        if (libs != null) {
+                            for (java.io.File f: libs) {
+                                if (f.isFile()) {
+                                    java.io.File dst = new java.io.File(dir, f.getName());
+                                    if (!dst.exists()) copyFile(f,dst);
+                                    dst.setExecutable(true,false);
+                                }
+                            }
+                        }
+                    }
+                }
+                if (!bin.exists()) {
+                    // maybe still nested
+                    java.io.File f2 = findFile(dir, "llama-server");
+                    if (f2!=null && !f2.equals(bin)) { copyFile(f2,bin); }
+                }
+                if (bin.exists()) bin.setExecutable(true,false);
+                // chmod all so files
+                java.io.File[] all = dir.listFiles();
+                if(all!=null) for(java.io.File f: all){ if(f.getName().endsWith(".so")||f.getName().startsWith("llama")) f.setExecutable(true,false); }
+                tgz.delete();
+                final boolean ok = bin.exists() && bin.length()>1000;
+                runOnUiThread(new Runnable(){@Override public void run(){
+                    pd.dismiss();
+                    if(ok){ toast("Engine terinstall di APK ✓"); startEngineInApp(); }
+                    else { toast("Gagal ekstrak engine. Coba opsi Termux."); }
+                }});
+            } catch (final Exception e) {
+                try{ if(fos!=null) fos.close(); }catch(Exception ignored){}
+                runOnUiThread(new Runnable(){@Override public void run(){ pd.dismiss(); toast("Gagal install engine: "+e.getMessage()); }});
+            } finally { try{ if(in!=null) in.close(); }catch(Exception ignored){} if(c!=null) c.disconnect(); }
+        }}).start();
+    }
+
+    private java.io.File findFile(java.io.File dir, String name) {
+        java.io.File[] files = dir.listFiles();
+        if (files==null) return null;
+        for (java.io.File f: files) {
+            if (f.isDirectory()) { java.io.File r=findFile(f,name); if(r!=null) return r; }
+            else if (name.equals(f.getName())) return f;
+        }
+        return null;
+    }
+    private void copyFile(java.io.File src, java.io.File dst) throws Exception {
+        java.io.FileInputStream fis=new java.io.FileInputStream(src);
+        java.io.FileOutputStream fos=new java.io.FileOutputStream(dst);
+        byte[] buf=new byte[8192]; int n; while((n=fis.read(buf))>0) fos.write(buf,0,n);
+        fos.close(); fis.close();
+    }
+
+    private Process engineProcess = null;
+    private void startEngineInApp() {
+        final java.io.File engineDir = new java.io.File(getFilesDir(), "engine");
+        final java.io.File bin = new java.io.File(engineDir, "llama-server");
+        if (!bin.exists()) { toast("Engine belum diinstall. Tekan Install Engine dulu."); return; }
+        java.io.File modelsDir = getExternalFilesDir("models");
+        java.io.File model = null;
+        if (modelsDir!=null && modelsDir.exists()) {
+            java.io.File[] ggufs = modelsDir.listFiles();
+            if (ggufs!=null) for(java.io.File f: ggufs) if(f.getName().endsWith(".gguf") && f.length()>1024*1024){ model=f; break; }
+        }
+        if (model==null) { toast("Model belum diinstall. Install model dulu (tab Model)."); showTab("models"); return; }
+        try {
+            if (engineProcess!=null) { engineProcess.destroy(); engineProcess=null; }
+        } catch(Exception ignored) {}
+        final java.io.File mf = model;
+        statusText.setText("Menyalakan engine AI...");
+        statusDot.setTextColor(Color.parseColor("#fbbf24"));
+        new Thread(new Runnable(){ @Override public void run(){
+            try {
+                ProcessBuilder pb = new ProcessBuilder(bin.getAbsolutePath(), "-m", mf.getAbsolutePath(), "-c", "2048", "--host", "127.0.0.1", "--port", "8080", "-t", "4", "-cb", "-np", "1");
+                pb.directory(engineDir);
+                pb.redirectErrorStream(true);
+                java.util.Map<String,String> env = pb.environment();
+                env.put("LD_LIBRARY_PATH", engineDir.getAbsolutePath());
+                engineProcess = pb.start();
+                // drain logs
+                final InputStream is = engineProcess.getInputStream();
+                new Thread(new Runnable(){@Override public void run(){ try{ byte[] buf=new byte[1024]; while(is.read(buf)>0){} }catch(Exception ignored){} }}).start();
+                // wait for ready
+                boolean ready=false;
+                for(int i=0;i<30;i++){
+                    Thread.sleep(1000);
+                    try { URL u=new URL("http://127.0.0.1:8080/health"); HttpURLConnection c=(HttpURLConnection)u.openConnection(); c.setConnectTimeout(1000); c.setReadTimeout(1000); if(c.getResponseCode()==200){ ready=true; break; } } catch(Exception ignored){}
+                }
+                final boolean ok=ready;
+                runOnUiThread(new Runnable(){@Override public void run(){
+                    if(ok){ statusDot.setTextColor(Color.parseColor("#4ade80")); statusText.setText("Engine AI aktif ✓ (di dalam APK)"); toast("Engine AI aktif!"); saveEngineLocalAndOpen(); }
+                    else { statusDot.setTextColor(DANGER); statusText.setText("Engine mulai tapi belum siap"); toast("Engine belum siap. Cek model/engine."); }
+                }});
+            } catch (final Exception e) {
+                runOnUiThread(new Runnable(){@Override public void run(){ statusDot.setTextColor(DANGER); statusText.setText("Gagal start engine"); toast("Gagal start engine: "+e.getMessage()); }});
+            }
+        }}).start();
+    }
+
+    private void saveEngineLocalAndOpen() {
+        prefs.edit().putString(KEY_ENGINE, "http://127.0.0.1:8080").apply();
+        if(engineInput!=null) engineInput.setText("http://127.0.0.1:8080");
+        showTab("chat");
+        loadLocalChatUI();
+    }
+
+    private void loadLocalChatUI() {
+        // Load same website UI from assets, but point API to local engine
+        try {
+            java.io.InputStream is = getAssets().open("ChatGPTUI.html");
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            byte[] buf=new byte[4096]; int n; while((n=is.read(buf))>0) baos.write(buf,0,n); is.close();
+            String html = baos.toString("UTF-8");
+            // inject shim: route /api/chat to local llama-server OpenAI endpoint
+            String shim = "<script>(function(){var ORIG='http://127.0.0.1:8080';window.__LOCAL_ENGINE__=ORIG;var _fetch=window.fetch;window.fetch=function(u,o){try{if(typeof u==='string'){if(u.indexOf('/api/chat')===0){u=ORIG+'/v1/chat/completions';o=o||{};try{var b=JSON.parse(o.body||'{}');if(b.messages){var nb={model:'local-model',messages:b.messages,stream:!!b.stream,temperature:b.temperature||0.7};o.body=JSON.stringify(nb);}o.headers=Object.assign({'Content-Type':'application/json'},o.headers||{});}catch(e){}} else if(u.indexOf('/api/health')===0){u=ORIG+'/health';} else if(u.indexOf('/api/models')===0||u.indexOf('/ollama/api/tags')===0){u=ORIG+'/v1/models';} else if(u.charAt(0)==='/'){u=ORIG+u;} } }catch(e){} return _fetch.call(this,u,o);};})();</script>";
+            html = html.replace("<head>", "<head>"+shim);
+            webView.loadDataWithBaseURL("http://127.0.0.1:8080/", html, "text/html", "UTF-8", null);
+        } catch (Exception e) {
+            if(webView!=null) webView.loadUrl("http://127.0.0.1:8080");
+        }
+    }
     private void showConnectError(String msg){ statusDot.setTextColor(DANGER); statusText.setText(msg); toast("Server belum jalan. Buka tab Setup lalu jalankan 1 command."); }
     private void openDownloads(){ try{ startActivity(new Intent(DownloadManager.ACTION_VIEW_DOWNLOADS)); } catch(Exception e){ toast("Buka folder Download manual"); } }
     private void openTermux(){ try{ Intent i=getPackageManager().getLaunchIntentForPackage("com.termux"); if(i!=null){ startActivity(i); return; } } catch(Exception ignored){} try{ startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://f-droid.org/en/packages/com.termux/"))); } catch(Exception e){ toast("Install Termux dari F-Droid"); } }
