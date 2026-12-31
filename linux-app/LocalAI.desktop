@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Local AI
+Comment=Local AI all-in-one (chat, model, agent)
+Exec=sh -c "$HOME/.local/share/local-ai/app/linux-app/start-localai.sh"
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;Development;

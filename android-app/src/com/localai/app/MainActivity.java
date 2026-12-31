@@ -53,16 +53,17 @@ public class MainActivity extends Activity {
     private static final String KEY_CHATS = "chats_json";
     private static final String KEY_SKILLS = "skills_json";
     private static final String DEFAULT_ENGINE = "http://127.0.0.1:8080";
-    private static final int BG = Color.parseColor("#07111f");
-    private static final int BG2 = Color.parseColor("#0d1b2f");
-    private static final int CARD = Color.parseColor("#12243d");
-    private static final int CARD2 = Color.parseColor("#18304f");
-    private static final int STROKE = Color.parseColor("#2a4668");
-    private static final int TEXT = Color.parseColor("#eef6ff");
-    private static final int MUTED = Color.parseColor("#9bb3cc");
-    private static final int ACCENT = Color.parseColor("#7ae7d6");
-    private static final int ACCENT2 = Color.parseColor("#38bdf8");
-    private static final int DANGER = Color.parseColor("#fb7185");
+    private static int BG = Color.parseColor("#07111f");
+    private static int BG2 = Color.parseColor("#0d1b2f");
+    private static int CARD = Color.parseColor("#12243d");
+    private static int CARD2 = Color.parseColor("#18304f");
+    private static int STROKE = Color.parseColor("#2a4668");
+    private static int TEXT = Color.parseColor("#eef6ff");
+    private static int MUTED = Color.parseColor("#9bb3cc");
+    private static int ACCENT = Color.parseColor("#7ae7d6");
+    private static int ACCENT2 = Color.parseColor("#38bdf8");
+    private static int DANGER = Color.parseColor("#fb7185");
+    private static final String KEY_THEME = "theme";
 
     private SharedPreferences prefs;
     private FrameLayout content;
@@ -87,10 +88,17 @@ public class MainActivity extends Activity {
             {"Phi-3.5 Mini Instruct", "Phi-3.5-mini-instruct-Q4_K_M.gguf", "2.4 GB • RAM 6-8 GB • normal", "https://huggingface.co/bartowski/Phi-3.5-mini-instruct-GGUF/resolve/main/Phi-3.5-mini-instruct-Q4_K_M.gguf"}
     };
 
+    private void applyTheme() {
+        String t = prefs.getString(KEY_THEME, "liquid");
+        if ("light".equals(t)) { BG=Color.parseColor("#f5f7fb"); BG2=Color.parseColor("#ffffff"); CARD=Color.parseColor("#ffffff"); CARD2=Color.parseColor("#eef2f8"); STROKE=Color.parseColor("#d7e0ec"); TEXT=Color.parseColor("#18212b"); MUTED=Color.parseColor("#5e6f82"); ACCENT=Color.parseColor("#0ea5a4"); ACCENT2=Color.parseColor("#2563eb"); DANGER=Color.parseColor("#e11d48"); }
+        else if ("amoled".equals(t)) { BG=Color.parseColor("#000000"); BG2=Color.parseColor("#0a0a0a"); CARD=Color.parseColor("#121212"); CARD2=Color.parseColor("#1b1b1b"); STROKE=Color.parseColor("#2a2a2a"); TEXT=Color.parseColor("#f5f5f5"); MUTED=Color.parseColor("#a3a3a3"); ACCENT=Color.parseColor("#7ae7d6"); ACCENT2=Color.parseColor("#38bdf8"); DANGER=Color.parseColor("#fb7185"); }
+        else { BG=Color.parseColor("#07111f"); BG2=Color.parseColor("#0d1b2f"); CARD=Color.parseColor("#12243d"); CARD2=Color.parseColor("#18304f"); STROKE=Color.parseColor("#2a4668"); TEXT=Color.parseColor("#eef6ff"); MUTED=Color.parseColor("#9bb3cc"); ACCENT=Color.parseColor("#7ae7d6"); ACCENT2=Color.parseColor("#38bdf8"); DANGER=Color.parseColor("#fb7185"); }
+    }
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        Window w = getWindow(); w.setStatusBarColor(BG); w.setNavigationBarColor(BG2);
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        applyTheme();
+        Window w = getWindow(); w.setStatusBarColor(BG); w.setNavigationBarColor(BG2);
         loadChat();
 
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL); root.setBackgroundColor(BG);
@@ -112,7 +120,7 @@ public class MainActivity extends Activity {
 
     private View buildHeader() {
         LinearLayout h = new LinearLayout(this); h.setOrientation(LinearLayout.HORIZONTAL); h.setGravity(Gravity.CENTER_VERTICAL);
-        h.setPadding(dp(16), dp(14), dp(14), dp(10)); h.setBackgroundColor(BG2);
+        h.setPadding(dp(16), dp(16), dp(14), dp(12)); GradientDrawable hg=new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{BG2, CARD}); hg.setCornerRadii(new float[]{0,0,0,0,dp(22),dp(22),dp(22),dp(22)}); h.setBackground(hg);
         LinearLayout icon = new LinearLayout(this); icon.setGravity(Gravity.CENTER); icon.setBackground(round(ACCENT, dp(14)));
         h.addView(icon, new LinearLayout.LayoutParams(dp(42), dp(42)));
         TextView it = new TextView(this); it.setText("AI"); it.setTextColor(Color.parseColor("#05302a")); it.setTypeface(Typeface.DEFAULT_BOLD); it.setTextSize(14); icon.addView(it);
@@ -344,9 +352,21 @@ public class MainActivity extends Activity {
     private void deleteSkill(int idx){ try{ JSONArray arr=loadSkills(); JSONArray out=new JSONArray(); for(int i=0;i<arr.length();i++) if(i!=idx) out.put(arr.get(i)); prefs.edit().putString(KEY_SKILLS,out.toString()).apply(); }catch(Exception ignored){} }
 
     // ---------------- SETUP ----------------
+    private void setThemeMode(String mode){ prefs.edit().putString(KEY_THEME, mode).apply(); recreate(); }
     private void buildSetupPanel() {
-        setupPanel = panel(); ScrollView sv=scroll(setupPanel); LinearLayout p=inner(sv);
-        p.addView(heroCard("Hubungkan Engine (1 Command)", "APK ini app mandiri. Untuk AI lokal, jalankan 1 command di Termux/Linux — selesai. Chat langsung nyambung."));
+        setupPanel = panel(); ScrollView sv=scroll(setupPanel); final LinearLayout p=inner(sv);
+        p.addView(heroCard("Pilih Cara Pakai", "Pilih salah satu: langsung APK + engine, atau install manual di Termux/Linux. Semua terhubung ke app ini."));
+
+        addSection(p, "Tampilan / Theme");
+        LinearLayout tr = row(p);
+        tr.addView(btn("Liquid Glass", true, new Runnable(){@Override public void run(){ setThemeMode("liquid"); }}), rowLp(1f,0));
+        tr.addView(btn("AMOLED", false, new Runnable(){@Override public void run(){ setThemeMode("amoled"); }}), rowLp(1f,8));
+        tr.addView(btn("Light", false, new Runnable(){@Override public void run(){ setThemeMode("light"); }}), rowLp(1f,8));
+
+        addSection(p, "Pilihan Koneksi");
+        p.addView(chipText("1) Android (Termux) — rekomendasi HP"), lp(0,8,0,0));
+        p.addView(chipText("2) Linux (Desktop/Server) — remote via IP"), lp(0,8,0,0));
+        p.addView(chipText("3) APK langsung — chat/browser/model/skills di app; engine aktifkan dengan 1 command"), lp(0,8,0,0));
         addSection(p, "Engine URL");
         engineInput = input(getEngineUrl(), "http://127.0.0.1:8080"); p.addView(engineInput, lp(0,8,0,0));
         LinearLayout rr=row(p);
@@ -442,8 +462,8 @@ public class MainActivity extends Activity {
     private LinearLayout panel(){ LinearLayout p=new LinearLayout(this); p.setOrientation(LinearLayout.VERTICAL); p.setBackgroundColor(BG); p.setVisibility(View.GONE); p.setLayoutParams(new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); content.addView(p); return p; }
     private ScrollView scroll(LinearLayout panel){ ScrollView sv=new ScrollView(this); sv.setFillViewport(true); LinearLayout inner=new LinearLayout(this); inner.setOrientation(LinearLayout.VERTICAL); inner.setPadding(dp(16),dp(14),dp(16),dp(24)); sv.addView(inner); panel.addView(sv, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)); return sv; }
     private LinearLayout inner(ScrollView sv){ return (LinearLayout) sv.getChildAt(0); }
-    private LinearLayout card(){ LinearLayout c=new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); c.setBackground(round(CARD, dp(18))); c.setPadding(dp(14),dp(14),dp(14),dp(14)); return c; }
-    private View heroCard(String title,String body){ LinearLayout c=card(); c.setBackground(round(Color.parseColor("#102a45"), dp(22))); c.setPadding(dp(18),dp(18),dp(18),dp(18)); c.addView(tv(title,22,TEXT,true)); TextView b=tv(body,13,MUTED,false); b.setLineSpacing(0,1.3f); b.setPadding(0,dp(8),0,0); c.addView(b); return c; }
+    private LinearLayout card(){ LinearLayout c=new LinearLayout(this); c.setOrientation(LinearLayout.VERTICAL); GradientDrawable d=round(CARD, dp(20)); d.setStroke(dp(1), STROKE); c.setBackground(d); c.setPadding(dp(16),dp(14),dp(16),dp(14)); return c; }
+    private View heroCard(String title,String body){ LinearLayout c=card(); GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{Color.parseColor("#16365a"), Color.parseColor("#10233d"), Color.parseColor("#1a2a4f")}); g.setCornerRadius(dp(24)); g.setStroke(dp(1), STROKE); c.setBackground(g); c.setPadding(dp(20),dp(20),dp(20),dp(20)); c.addView(tv(title,24,TEXT,true)); TextView b=tv(body,13,MUTED,false); b.setLineSpacing(0,1.35f); b.setPadding(0,dp(10),0,0); c.addView(b); TextView badge=tv("● all-in-one • local AI",12,ACCENT,true); badge.setPadding(0,dp(12),0,0); c.addView(badge); return c; }
     private GradientDrawable round(int color,int radius){ GradientDrawable d=new GradientDrawable(); d.setColor(color); d.setCornerRadius(radius); d.setStroke(dp(1), STROKE); return d; }
     private TextView tv(String text,int size,int color,boolean bold){ TextView v=new TextView(this); v.setText(text); v.setTextSize(size); v.setTextColor(color); if(bold) v.setTypeface(Typeface.DEFAULT_BOLD); return v; }
     private EditText input(String val,String hint){ EditText e=new EditText(this); e.setText(val); e.setHint(hint); e.setTextColor(TEXT); e.setHintTextColor(Color.parseColor("#7890a8")); e.setBackground(round(CARD2, dp(14))); e.setPadding(dp(14),dp(12),dp(14),dp(12)); e.setSingleLine(true); return e; }
@@ -452,7 +472,7 @@ public class MainActivity extends Activity {
     private void addMuted(LinearLayout p,String t){ p.addView(tv(t,13,MUTED,false)); }
     private View chipText(String t){ TextView v=tv(t,13,TEXT,false); v.setBackground(round(CARD2, dp(12))); v.setPadding(dp(12),dp(10),dp(12),dp(10)); return v; }
     private View smallBtn(String text, final Runnable action){ TextView b=tv(text,12,MUTED,false); b.setBackground(round(CARD2,dp(10))); b.setPadding(dp(10),dp(8),dp(10),dp(8)); b.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){ action.run(); }}); return b; }
-    private View btn(String text, boolean primary, final Runnable action){ TextView b=tv(text,13, primary?Color.parseColor("#042a27"):TEXT, true); b.setGravity(Gravity.CENTER); b.setBackground(round(primary?ACCENT:CARD2, dp(14))); b.setPadding(dp(12),dp(12),dp(12),dp(12)); b.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){ action.run(); }}); return b; }
+    private View btn(String text, boolean primary, final Runnable action){ TextView b=tv(text,13, primary?Color.parseColor("#042a27"):TEXT, true); b.setGravity(Gravity.CENTER); GradientDrawable g=primary?new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{ACCENT, ACCENT2}):round(CARD2, dp(16)); if(primary){ g.setCornerRadius(dp(16)); g.setStroke(dp(1), Color.parseColor("#8ff0e2")); } b.setBackground(g); b.setPadding(dp(14),dp(13),dp(14),dp(13)); b.setOnClickListener(new View.OnClickListener(){@Override public void onClick(View v){ action.run(); }}); return b; }
     private LinearLayout row(LinearLayout p){ LinearLayout r=new LinearLayout(this); r.setOrientation(LinearLayout.HORIZONTAL); p.addView(r, lp(0,10,0,0)); return r; }
     private LinearLayout.LayoutParams lp(int l,int t,int r,int b){ LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT); lp.setMargins(dp(l),dp(t),dp(r),dp(b)); return lp; }
     private LinearLayout.LayoutParams rowLp(float w,int left){ LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, w); lp.leftMargin=dp(left); return lp; }
