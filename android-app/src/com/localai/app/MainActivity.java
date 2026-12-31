@@ -494,7 +494,36 @@ public class MainActivity extends Activity {
     }
     private void buildSetupPanel() {
         setupPanel = panel(); ScrollView sv=scroll(setupPanel); final LinearLayout p=inner(sv);
-        p.addView(heroCard("Pilih Cara Pakai", "Pilih salah satu: langsung APK + engine, atau install manual di Termux/Linux. Semua terhubung ke app ini."));
+        p.addView(heroCard("Install & Koneksi", "2 hal utama: (1) Install Model di APK, (2) Install Terminal AI (engine). Terminal AI bisa pakai Termux atau Linux."));
+
+        addSection(p, "1) Install Model (langsung di APK)");
+        addMuted(p, "Model di-download & disimpan di dalam APK. Tidak lewat Termux.");
+        p.addView(btn("Buka Model Manager (Install di APK)", true, new Runnable(){@Override public void run(){ showTab("models"); }}), lp(0,10,0,0));
+
+        addSection(p, "2) Install Terminal AI (engine)");
+        addMuted(p, "Jalankan terminal AI lewat Termux (disarankan) atau Linux. Pilih salah satu:");
+        final String one = oneCmdTermux();
+        p.addView(chipText("Opsi A — Termux (Android, stabil)"), lp(0,8,0,0));
+        p.addView(codeBox(one), lp(0,8,0,0));
+        LinearLayout r2=row(p);
+        r2.addView(btn("Copy (Termux)", true, new Runnable(){@Override public void run(){ copyText(one); }}), rowLp(1f,0));
+        r2.addView(btn("Open Termux", false, new Runnable(){@Override public void run(){ copyText(one); openTermux(); }}), rowLp(1f,8));
+
+        final String linux = oneCmdLinux();
+        p.addView(chipText("Opsi B — Linux / Debian terminal"), lp(0,12,0,0));
+        p.addView(codeBox(linux), lp(0,8,0,0));
+        p.addView(btn("Copy (Linux)", false, new Runnable(){@Override public void run(){ copyText(linux); }}), lp(0,8,0,0));
+
+        final String deb = "curl -fsSL https://raw.githubusercontent.com/dhx333666/uncensored-ai-web-ui/main/android-app/debian-terminal-setup.sh | bash";
+        p.addView(chipText("Opsi C — Debian Terminal (proot di Termux)"), lp(0,12,0,0));
+        p.addView(codeBox(deb), lp(0,8,0,0));
+        p.addView(btn("Copy (Debian terminal)", false, new Runnable(){@Override public void run(){ copyText(deb); }}), lp(0,8,0,0));
+
+        addSection(p, "Koneksi Server / Engine URL");
+        engineInput = input(getEngineUrl(), "http://127.0.0.1:3333"); p.addView(engineInput, lp(0,8,0,0));
+        LinearLayout rr=row(p);
+        rr.addView(btn("Simpan & Tes", true, new Runnable(){@Override public void run(){ saveEngineUrl(); testConnection(true); }}), rowLp(1f,0));
+        rr.addView(btn("Buka Chat", false, new Runnable(){@Override public void run(){ saveEngineUrl(); showTab("chat"); }}), rowLp(1f,8));
 
         addSection(p, "Tampilan / Theme");
         LinearLayout tr = row(p);
@@ -502,30 +531,8 @@ public class MainActivity extends Activity {
         tr.addView(btn("AMOLED", false, new Runnable(){@Override public void run(){ setThemeMode("amoled"); }}), rowLp(1f,8));
         tr.addView(btn("Light", false, new Runnable(){@Override public void run(){ setThemeMode("light"); }}), rowLp(1f,8));
 
-        addSection(p, "Pilihan Koneksi");
-        p.addView(chipText("1) Android (Termux) — rekomendasi HP"), lp(0,8,0,0));
-        p.addView(chipText("2) Linux (Desktop/Server) — remote via IP"), lp(0,8,0,0));
-        p.addView(chipText("3) APK langsung — chat/browser/model/skills di app; engine aktifkan dengan 1 command"), lp(0,8,0,0));
-        addSection(p, "Engine URL");
-        engineInput = input(getEngineUrl(), "http://127.0.0.1:3333"); p.addView(engineInput, lp(0,8,0,0));
-        LinearLayout rr=row(p);
-        rr.addView(btn("Simpan & Tes", true, new Runnable(){@Override public void run(){ saveEngineUrl(); testConnection(true); }}), rowLp(1f,0));
-        rr.addView(btn("Buka Chat", false, new Runnable(){@Override public void run(){ saveEngineUrl(); showTab("chat"); }}), rowLp(1f,8));
-
-        addSection(p, "Termux (1 command curl/wget)");
-        final String one = oneCmdTermux();
-        p.addView(codeBox(one), lp(0,8,0,0));
-        LinearLayout r2=row(p);
-        r2.addView(btn("Copy", true, new Runnable(){@Override public void run(){ copyText(one); }}), rowLp(1f,0));
-        r2.addView(btn("Open Termux", false, new Runnable(){@Override public void run(){ copyText(one); openTermux(); }}), rowLp(1f,8));
-
-        addSection(p, "Linux (1 command)");
-        final String linux = oneCmdLinux();
-        p.addView(codeBox(linux), lp(0,8,0,0));
-        p.addView(btn("Copy Linux command", false, new Runnable(){@Override public void run(){ copyText(linux); }}), lp(0,8,0,0));
-
         addSection(p, "Aksi");
-        p.addView(btn("Buka folder Download", false, new Runnable(){@Override public void run(){ openDownloads(); }}), lp(0,8,0,0));
+        p.addView(btn("Buka Terminal", false, new Runnable(){@Override public void run(){ showTab("terminal"); }}), lp(0,8,0,0));
     }
 
     private String oneCmdTermux() {
