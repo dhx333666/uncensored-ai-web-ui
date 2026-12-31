@@ -42,7 +42,7 @@ jobs:
           rm -rf "$BUILD" && mkdir -p "$BUILD/gen" "$BUILD/classes" "$BUILD/apk" "$BUILD/compiled"
 
           "$BT/aapt2" compile --dir res -o "$BUILD/compiled/res.zip"
-          "$BT/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -R "$BUILD/compiled/res.zip" --java "$BUILD/gen" -o "$BUILD/apk/base.apk"
+          "$BT/aapt2" link -I "$PLATFORM" --manifest AndroidManifest.xml -R "$BUILD/compiled/res.zip" --auto-add-overlay --java "$BUILD/gen" -o "$BUILD/apk/base.apk"
 
           find src "$BUILD/gen" -name "*.java" > "$BUILD/sources.txt"
           javac -source 1.8 -target 1.8 -classpath "$PLATFORM" -d "$BUILD/classes" @"$BUILD/sources.txt"
@@ -77,11 +77,12 @@ jobs:
           tag_name: apk-latest
           name: LocalAI APK (latest)
           body: |
-            Local AI Android APK (WebView launcher + model manager + Termux/Linux agent setup).
+            Local AI Android APK (chat launcher + model manager + Termux/Linux agent setup).
             - Download `LocalAI.apk`
             - Install on Android (arm64 recommended, RAM 8GB+)
-            - Open app -> Setup / Terminal tab -> copy command -> run in Termux
-            - Server URL default: http://127.0.0.1:3333
+            - Open app -> Terminal tab -> copy command -> run in Termux
+            - Download model from Model tab (or wget/curl)
+            - Chat tab connects to http://127.0.0.1:3333
           files: |
             android-app/LocalAI.apk
             android-app/LocalAI.apk.sha256
