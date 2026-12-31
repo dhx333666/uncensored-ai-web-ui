@@ -20,18 +20,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK components
+      - name: Install Android SDK components
         run: |
-          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          set -euo pipefail
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
 
       - name: Build debug APK
         run: |
           set -euo pipefail
           cd android-app
-          SDK_ROOT="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          SDK_ROOT="${SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
           PLATFORM="$SDK_ROOT/platforms/android-34/android.jar"
           BT="$SDK_ROOT/build-tools/34.0.0"
           BUILD=build
@@ -48,7 +49,7 @@ jobs:
 
           cd "$BUILD/apk"
           zip -u base.apk classes.dex
-          cd -
+          cd ../..
           "$BT/zipalign" -f -p 4 "$BUILD/apk/base.apk" "$BUILD/LocalAI-aligned.apk"
 
           if [ ! -f debug.keystore ]; then
